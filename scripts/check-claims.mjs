@@ -54,7 +54,7 @@ export function readableText(html) {
     .replace(/<meta http-equiv[^>]*>/gi, ' ');
   const attributes = [
     ...body.matchAll(
-      /\s(?:alt|aria-label|title|placeholder|content|data-pause|data-resume)="([^"]*)"/gi,
+      /\s(?:alt|aria-label|title|placeholder|content)="([^"]*)"/gi,
     ),
   ].map((m) => m[1]);
   const comments = [...body.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]);
@@ -107,7 +107,7 @@ function main() {
           else if (/\b(ISO|SOC\s?2)\b/.test(readableText(hero)))
             errors.push('The hero names a single standard');
           const primary = new Set(
-            [...source.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-primary>([^<]+)</g)].map(
+            [...source.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-primary(?:="[^"]*")?>([^<]+)</g)].map(
               (m) => `${m[2]} -> ${m[1]}`,
             ),
           );

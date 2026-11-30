@@ -5,7 +5,6 @@ const variables = {
   brand: '--brand',
   brandDark: '--brand-dark',
   brandTint: '--brand-tint',
-  mark: '--mark',
   ink: '--ink',
   line: '--line',
 } as const;

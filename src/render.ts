@@ -1,7 +1,9 @@
 // Turns copy.ts into static HTML. Runs at build time (and in the dev server),
 // so every page is complete without JavaScript or WebGL.
 
+import { renderToString } from 'react-dom/server';
 import * as c from './copy.ts';
+import { headerElement } from './header.ts';
 import { statuses, type StatusKey } from './data/status.ts';
 import { ENQUIRY_EMAIL, LAUNCH_MODE, SIGN_IN_URL } from './config.ts';
 
@@ -61,45 +63,8 @@ const roleChip = (role: 'agent' | 'person') =>
 const primaryButton = (extra = '') =>
   `<a class="button ${extra}" href="${primary.href}" data-primary>${primary.label}</a>`;
 
-const logo = `<a class="logo" href="/" aria-label="${c.ui.home}"><img src="/cyvorel-logo.png" alt="" width="36" height="32" /><span>${c.brand.name}</span></a>`;
-
-function header(path: string): string {
-  const current = (href: string) =>
-    path === href || (href === '/solutions/' && path.startsWith('/solutions/'))
-      ? ' aria-current="page"'
-      : '';
-  const links = c.nav
-    .map((n) => `<li><a href="${n.href}"${current(n.href)}>${n.label}</a></li>`)
-    .join('');
-  const languageItems = c.languages
-    .map((l) =>
-      l.ready
-        ? `<li><a href="${path === '/404' ? '/' : path}" lang="${l.code}" hreflang="${l.code}" aria-current="true">${l.name}</a></li>`
-        : `<li><span class="lang-disabled" aria-disabled="true" title="${c.ui.comingSoon}"><span lang="${l.code}">${l.name}</span> <small>${c.ui.comingSoon}</small></span></li>`,
-    )
-    .join('');
-  const language = `<details class="language"><summary><span class="visually-hidden">${c.ui.language}: </span>${c.ui.languageCurrent}</summary><ul>${languageItems}</ul></details>`;
-
-  return `<header class="site-header">
-  <div class="header-inner">
-    ${logo}
-    <nav class="desktop-nav" aria-label="${c.ui.mainNav}"><ul>${links}</ul></nav>
-    <div class="header-language">${language}</div>
-    <div class="header-actions">
-      <a class="sign-in" href="${SIGN_IN_URL}">${c.ui.signIn}</a>
-      ${primaryButton('button-small')}
-    </div>
-    <details class="mobile-menu">
-      <summary><span class="burger" aria-hidden="true"></span><span class="visually-hidden">${c.ui.menu}</span></summary>
-      <div class="mobile-panel">
-        <nav aria-label="${c.ui.mainNav}"><ul>${links}<li><a href="${SIGN_IN_URL}">${c.ui.signIn}</a></li></ul></nav>
-        ${language}
-        ${primaryButton()}
-      </div>
-    </details>
-  </div>
-</header>`;
-}
+const header = (path: string) =>
+  `<header class="site-header" data-path="${path}">${renderToString(headerElement(path))}</header>`;
 
 function footer(): string {
   const f = c.footer;
@@ -153,7 +118,7 @@ function howSteps(level: 2 | 3): string {
 }
 
 function whoBlock(level: 2 | 3): string {
-  return `<div class="card who">
+  return `<div class="who">
     <h${level}>${c.how.whoTitle}</h${level}>
     <dl>${c.how.who
       .map(
@@ -184,32 +149,48 @@ function serviceCards(level: 2 | 3): string {
 function productPanel(ctx: RenderContext): string {
   const e = c.example;
   const label = { date: e.dateLabel, owner: e.ownerLabel, due: e.dueLabel };
+  const value = (v: string) => (/^\d{4}-/.test(v) ? time(v) : v);
+  const facts = (list: { label: string; value: string }[]) =>
+    list
+      .map(
+        (f) => `<div><dt>${label[f.label as keyof typeof label]}</dt><dd>${value(f.value)}</dd></div>`,
+      )
+      .join('');
+  const action = e.steps[3];
+  const nextCheck = e.steps[4].facts[0].value;
   return `<figure class="product">
-    <div class="panel" role="group" aria-label="${e.panelLabel}">
+    <div class="app" role="group" aria-label="${e.panelLabel}">
       <p class="ribbon">${e.ribbon} ${time(ctx.builtDate)}</p>
-      <div class="panel-head">
-        <p class="muted">${e.org}</p>
-        <h3>${e.recordTitle}</h3>
+      <div class="app-body">
+        <div class="app-side" aria-hidden="true"><ul>${e.areas
+          .map((a) => `<li${a === e.currentArea ? ' class="current"' : ''}>${a}</li>`)
+          .join('')}</ul></div>
+        <div class="app-main">
+          <div class="app-head">
+            <p>${e.org}</p>
+            <h3>${e.recordTitle}</h3>
+          </div>
+          <ol class="timeline">${e.steps
+            .map(
+              (s) => `<li class="by-${s.role}">
+              <p class="stage"><span>${s.stage}</span> ${roleChip(s.role)}</p>
+              <p class="item-title">${s.title}</p>
+              <p>${s.body}</p>
+              ${s.facts.length ? `<dl class="facts">${facts(s.facts)}</dl>` : ''}
+            </li>`,
+            )
+            .join('')}</ol>
+        </div>
+        <div class="app-aside">
+          <h4>${e.nextTitle}</h4>
+          <div class="next-card">
+            <p class="item-title">${action.title}</p>
+            <dl>${facts(action.facts)}<div><dt>${e.nextCheckLabel}</dt><dd>${time(nextCheck)}</dd></div></dl>
+          </div>
+          <h4>${e.openTitle}</h4>
+          <ul class="open-list">${e.open.map((o) => `<li>${o}</li>`).join('')}</ul>
+        </div>
       </div>
-      <ol class="timeline">${e.steps
-        .map(
-          (s) => `<li class="by-${s.role}">
-          <p class="stage"><span>${s.stage}</span> ${roleChip(s.role)}</p>
-          <p class="item-title">${s.title}</p>
-          <p>${s.body}</p>
-          ${
-            s.facts.length
-              ? `<dl class="facts">${s.facts
-                  .map(
-                    (f) =>
-                      `<div><dt>${label[f.label as keyof typeof label]}</dt><dd>${/^\d{4}-/.test(f.value) ? time(f.value) : f.value}</dd></div>`,
-                  )
-                  .join('')}</dl>`
-              : ''
-          }
-        </li>`,
-        )
-        .join('')}</ol>
     </div>
     <figcaption>${e.caption} <a href="/how-it-works/#example-details" aria-label="${e.detailsAria}">${e.details}</a></figcaption>
   </figure>`;
@@ -231,28 +212,29 @@ function home(ctx: RenderContext): string {
   return `<canvas id="scene" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1">
   <section id="hero" class="hero" aria-labelledby="hero-title" data-scene="hero">
-    <div class="wrap split">
-      <div class="copy">
-        <p class="category">${h.category}</p>
-        <h1 id="hero-title">${h.title.replace(h.titleMark, `<mark>${h.titleMark}</mark>`)}</h1>
+    <div class="wrap hero-stack">
+      <p class="category">${h.category}</p>
+      <div class="hero-stage">
+        <h1 id="hero-title"><span>${h.title.replace(h.titleBreak, '').trim()}</span> <span>${h.titleBreak}</span></h1>
+        <div class="hero-art" data-art>
+          <div class="fallback-art" role="img" aria-label="${h.artAlt}">${ctx.fallbackSvg}</div>
+        </div>
+      </div>
+      <div class="hero-foot">
         <p class="lead">${h.support}</p>
         <p class="cta-row">${primaryButton()} ${secondary}</p>
         <p class="muted">${h.terms}</p>
-      </div>
-      <div class="hero-art">
-        <div class="fallback-art" role="img" aria-label="${h.artAlt}">${ctx.fallbackSvg}</div>
-        <p class="scene-badge"><span>${c.scene.badge}</span>
-          <button type="button" class="motion-toggle" data-pause="${c.scene.pause}" data-resume="${c.scene.resume}" hidden>${c.scene.pause}</button>
-        </p>
+        <p class="scene-badge">${c.scene.badge}</p>
       </div>
     </div>
   </section>
-  <section id="example" class="wash" aria-labelledby="example-title" data-scene="example">
-    <div class="wrap split split-wide">
-      <div class="copy">
-        ${sectionHead('example', c.example)}
-        ${productPanel(ctx)}
+  <section id="example" class="showcase" aria-labelledby="example-title" data-scene="example">
+    <div class="wrap">
+      <div class="showcase-head">
+        <h2 id="example-title">${c.example.title}</h2>
+        <p>${c.example.intro}</p>
       </div>
+      ${productPanel(ctx)}
     </div>
   </section>
   <section id="solutions" aria-labelledby="solutions-title" data-scene="solutions">
@@ -263,7 +245,7 @@ function home(ctx: RenderContext): string {
       </div>
     </div>
   </section>
-  <section id="how" class="wash" aria-labelledby="how-title" data-scene="how">
+  <section id="how" aria-labelledby="how-title" data-scene="how">
     <div class="wrap split">
       <div class="copy">
         <div class="section-head">${sectionHead('how', c.how)}

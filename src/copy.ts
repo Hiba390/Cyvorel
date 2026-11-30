@@ -11,6 +11,7 @@ export const ui = {
   home: 'Cyvorel home',
   mainNav: 'Main',
   menu: 'Menu',
+  closeMenu: 'Close menu',
   language: 'Language',
   languageCurrent: 'EN',
   comingSoon: 'Coming soon',
@@ -28,6 +29,7 @@ export const languages = [
 ];
 
 export const nav = [
+  { label: 'About', href: '/about/' },
   { label: 'Solutions', href: '/solutions/' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Integrations', href: '/integrations/' },
@@ -57,20 +59,17 @@ export const secondaryAction = { label: 'Explore an example', href: '/#example' 
 export const hero = {
   category: 'Agentic trust management: platform and advisory services',
   title: 'Know what needs attention and who owns the next step.',
-  /** The part of the title that carries the highlighter. */
-  titleMark: 'who owns the next step.',
   support:
     'Manage quality, security, privacy, supplier and AI governance work in one platform. AI agents gather evidence, draft reviews and follow up on actions, your people make the decisions, and vCISO and vDPO advisers can help.',
   terms:
     'A vCISO is a virtual chief information security officer. A vDPO is a virtual data protection officer.',
-  artAlt:
-    'Illustration of loose record cards that lead to a loop of six review steps around a single record.',
+  artAlt: 'The Cyvorel mark, a C and a y, drawn with many small file icons.',
+  /** The headline is split here, with the mark between the two halves on wide screens. */
+  titleBreak: 'and who owns the next step.',
 };
 
 export const scene = {
   badge: 'Prototype artwork',
-  pause: 'Pause motion',
-  resume: 'Resume motion',
 };
 
 export const roles = {
@@ -89,6 +88,13 @@ export const example = {
   ownerLabel: 'Owner',
   dueLabel: 'Due date',
   dateLabel: 'Date',
+  /** The product window around the record. */
+  areas: ['Quality', 'Security', 'Privacy', 'Suppliers', 'AI governance'],
+  currentArea: 'Suppliers',
+  nextTitle: 'Next action',
+  nextCheckLabel: 'Next check',
+  openTitle: 'Still to check',
+  open: ['The backup retention period', 'Whether the exception can close'],
   steps: [
     {
       stage: 'Record',

@@ -45,8 +45,9 @@ src/
   render.ts             HTML for all pages
   styles.css            Theme variables, fonts, layout
   theme.ts              Theme object for Three.js
-  fallback.svg          Illustration shown without WebGL (inlined at build time)
+  fallback.svg          The mark: shown without WebGL, and the source of the 3D shape
   loop.ts               Rules for the six-step loop
+  logo-hero.ts          The "Cy" mark drawn with file icons
   main.ts               Menus, smooth scrolling and lazy loading of the 3D layer
   smooth.ts             Lenis smooth scrolling (off for reduced motion)
   scene.ts              The Three.js scene
@@ -69,8 +70,7 @@ modes were built and passed the checks. Sign in is visible in every mode.
 
 All colours are CSS variables in the `:root` block of `src/styles.css`. Change `--brand`
 there, along with `--brand-dark` (hover) and `--brand-tint` (soft fill), then rebuild.
-The page, fallback illustration and 3D scene all follow. `--mark` is the yellow
-highlighter. The logo is an image
+The page, fallback illustration and 3D scene all follow. The logo is an image
 (`public/cyvorel-logo.png`) and keeps its own colour. Keep six-digit hex
 values, and re-check contrast.
 
@@ -156,20 +156,34 @@ host is recommended, with `frame-ancestors 'none'`, which a `meta` tag cannot se
 - Not loaded with `?3d=off`, without WebGL 2, with software rendering, data saver, or very
   low memory or core counts. A lost WebGL context returns to the illustration.
 - Reduced motion: one still frame in the hero, no camera travel or drift.
-- "Pause motion" stops idle drift and mouse parallax.
+- There is no pause control. WCAG 2.2.2 expects one for motion that lasts longer than
+  five seconds, so settle this before claiming WCAG AA. The reduced-motion setting stops
+  all motion.
 - Phones: fewer cards, simpler geometry, pixel ratio capped at 1.5, lower opacity behind
-  text. The review chain beside the product panel is shown on wide screens only.
+  text.
+
+The 3D layer is deliberately faint. It no longer draws the line from one record to a
+review plate and an action tag: the product window shows that connection itself.
+
+## Hero artwork
+
+The hero fills the "Cy" mark with file icons that assemble on load, stream along its
+strokes in an endless loop, grow near the pointer and scatter on scroll. Paths and speed
+are `STROKES` and `SPEED` in `src/logo-hero.ts`. The shape comes from `src/fallback.svg`. To change the mark, replace
+the elements that have `class="art-logo"` and keep the `viewBox` in step with the size in
+`src/logo-hero.ts`. The idea of a curve built from many small tiles was inspired by
+github.com/gaspoorf/curve-gallery; no code or assets from it are used.
 
 ## Lighthouse
 
 | Page and profile | Performance | Accessibility | SEO | Best practices |
 | --- | --- | --- | --- | --- |
-| Home, mobile (quiet machine, two runs) | 96 and 97 | 100 | 100 | 100 |
-| Home, desktop (three runs) | 98 to 100 | 100 | 100 | 100 |
+| Home, mobile (three runs) | 90 to 95 | 100 | 100 | 100 |
+| Home, desktop (two runs) | 100 | 100 | 100 | 100 |
 | How it works, mobile | 100 | 100 | 100 | 100 |
 | **Target** | 85 or more (mobile) | 95 or more | 100 | none set |
 
-Mobile performance on this machine fell to between 66 and 81 when it was busy with other work.
+Performance varies with machine load; an earlier build scored in the 70s on a busy machine. Most blocking time is the 3D layer starting.
 
 Measured against `npm run preview` on the build machine, so network conditions are
 simulated. Measure again on the real host. Frame rate has not been measured on real

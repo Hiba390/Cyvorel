@@ -3,21 +3,41 @@ import type { SceneHandle } from './scene.ts';
 import { startSmoothScroll } from './smooth.ts';
 
 const root = document.documentElement;
-const menus = [...document.querySelectorAll<HTMLDetailsElement>('.mobile-menu, .language')];
 
-const closeMenus = (keep?: Node) => {
-  for (const menu of menus) if (!keep || !menu.contains(keep)) menu.open = false;
+/** Closes the language list on outside clicks and on Escape. */
+const closeLanguage = (keep?: Node) => {
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('.language')) {
+    if (!keep || !menu.contains(keep)) menu.open = false;
+  }
 };
-document.addEventListener('click', (event) => {
-  const target = event.target as Element;
-  closeMenus(target.closest('a') ? undefined : target);
-});
+document.addEventListener('click', (event) => closeLanguage(event.target as Node));
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  const open = menus.filter((m) => m.open && m.contains(document.activeElement));
-  open.at(-1)?.querySelector('summary')?.focus();
-  closeMenus();
+  const open = document.activeElement?.closest<HTMLDetailsElement>('.language[open]');
+  open?.querySelector('summary')?.focus();
+  closeLanguage();
 });
+
+/** Makes the pre-rendered navbar interactive. */
+async function hydrateHeader(header: HTMLElement) {
+  if (header.dataset.hydrated) return;
+  header.dataset.hydrated = 'true';
+  const [{ hydrateRoot }, { headerElement }] = await Promise.all([
+    import('react-dom/client'),
+    import('./header.ts'),
+  ]);
+  hydrateRoot(header, headerElement(header.dataset.path ?? '/'));
+}
+
+// React loads once the page is idle, or as soon as someone reaches for the navbar.
+const siteHeader = document.querySelector<HTMLElement>('.site-header');
+if (siteHeader) {
+  const hydrate = () => void hydrateHeader(siteHeader);
+  for (const type of ['pointerover', 'pointerdown', 'focusin']) {
+    siteHeader.addEventListener(type, hydrate, { once: true, passive: true });
+  }
+  whenIdle(hydrate);
+}
 
 startSmoothScroll();
 

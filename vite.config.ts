@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
 const file = (p: string) => resolve(import.meta.dirname, p);
@@ -54,7 +56,7 @@ function pages(): Plugin {
       });
     },
     handleHotUpdate({ file: changed, server }) {
-      if (/(copy|render|status|config)\.ts$|fallback\.svg$/.test(changed)) {
+      if (/(copy|render|status|config)\.ts$|components\/ui\/[^/]+\.tsx$/.test(changed)) {
         server.ws.send({ type: 'full-reload' });
       }
     },
@@ -63,5 +65,6 @@ function pages(): Plugin {
 
 export default defineConfig({
   appType: 'mpa',
-  plugins: [pages()],
+  plugins: [react(), tailwindcss(), pages()],
+  resolve: { alias: { '@': file('src') } },
 });

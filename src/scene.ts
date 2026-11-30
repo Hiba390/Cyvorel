@@ -16,11 +16,12 @@ import {
   PerspectiveCamera,
   Path,
   PlaneGeometry,
+  RingGeometry,
+  CircleGeometry,
   Scene,
   Shape,
   ShapeGeometry,
   TorusGeometry,
-  Vector3,
   WebGLRenderer,
   type BufferGeometry,
   type Material,
@@ -28,6 +29,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createLogoHero } from './logo-hero.ts';
 import { NODE_KINDS, nodeStates } from './loop.ts';
 import { readTheme } from './theme.ts';
 
@@ -103,19 +105,11 @@ function outlineGeometry(w: number, h: number, r: number, thickness: number, seg
   return new ShapeGeometry(shape, segments);
 }
 
-/** Lines of text that make a sheet read as a record. */
+/** Two short bars that make a card read as a record. */
 function barsGeometry(w: number, h: number, depth: number) {
-  const bar = (width: number, y: number, height = 0.035) =>
-    new PlaneGeometry(w * width, h * height).translate(-w * 0.36 + (w * width) / 2, h * y, depth);
-  return mergeGeometries([bar(0.46, 0.27, 0.07), bar(0.72, 0.08), bar(0.58, -0.06), bar(0.68, -0.2)]);
-}
-
-/** A square centred on the origin. */
-const square = (size: number) => new PlaneGeometry(size, size);
-
-/** The frame of a square. */
-function squareFrame(size: number, thickness: number) {
-  return outlineGeometry(size, size, 0.012, thickness, 2);
+  const bar = (width: number, y: number) =>
+    new PlaneGeometry(width, h * 0.07).translate(-w * 0.34 + width / 2, y, depth);
+  return mergeGeometries([bar(w * 0.62, h * 0.12), bar(w * 0.42, -h * 0.14)]);
 }
 
 interface Pose {
@@ -150,7 +144,7 @@ function mix(into: Pose, to: Pose, t: number) {
 export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandle {
   const theme = readTheme();
   const small = matchMedia('(max-width: 61.99rem)').matches;
-  const count = small ? 56 : 120;
+  const count = small ? 28 : 56;
   const segments = small ? 2 : 5;
   const cleanups: (() => void)[] = [];
 
@@ -169,14 +163,13 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     brand: new Color(theme.brand),
     brandDark: new Color(theme.brandDark),
     tint: new Color(theme.brandTint),
-    mark: new Color(theme.mark),
     ink: new Color(theme.ink),
     line: new Color(theme.line),
   };
   const blend = (a: Color, b: Color, t: number) => a.clone().lerp(b, t);
   const clusterColors = [
     colors.brand,
-    colors.mark,
+    blend(colors.brand, colors.bg, 0.4),
     colors.brandDark,
     blend(colors.ink, colors.bg, 0.5),
     blend(colors.line, colors.ink, 0.15),
@@ -192,15 +185,15 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   scene.add(new AmbientLight(colors.bg, 2.6), sun);
 
   // ---------- Record cards (instanced) ----------
-  const W = 0.46;
-  const H = 0.6;
-  const D = 0.025;
-  const faceGeometry = new ExtrudeGeometry(roundedRect(new Shape(), W, H, 0.012), {
+  const W = 0.62;
+  const H = 0.42;
+  const D = 0.03;
+  const faceGeometry = new ExtrudeGeometry(roundedRect(new Shape(), W, H, 0.07), {
     depth: D,
     bevelEnabled: false,
     curveSegments: segments,
   });
-  const edgeGeometry = outlineGeometry(W, H, 0.012, 0.012, segments).translate(0, 0, D + 0.002);
+  const edgeGeometry = outlineGeometry(W, H, 0.07, 0.012, segments).translate(0, 0, D + 0.002);
   const faces = new InstancedMesh(faceGeometry, new MeshStandardMaterial({ roughness: 1 }), count);
   const edges = new InstancedMesh(edgeGeometry, new MeshBasicMaterial(), count);
   const bars = new InstancedMesh(barsGeometry(W, H, D + 0.003), new MeshBasicMaterial(), count);
@@ -217,7 +210,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     w: random(),
     phase: random() * Math.PI * 2,
     tilt: [random() - 0.5, random() - 0.5, random() - 0.5] as const,
-    accent: i === 0 || i % 11 === 4,
+    accent: i === 0,
     cluster: i % 5,
     a: pose(),
     b: pose(),
@@ -225,33 +218,17 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     d: pose(),
   }));
 
-  // ---------- Review chain (product example) ----------
   const fading = (color: Color) =>
     new MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false });
 
-  function plate(w: number, h: number, r: number, fill: Color) {
-    const group = new Group();
-    const face = new Mesh(new ShapeGeometry(roundedRect(new Shape(), w, h, r), 8), fading(fill));
-    const edge = new Mesh(outlineGeometry(w, h, r, 0.025, 8), fading(colors.brand));
-    edge.position.z = 0.002;
-    group.add(face, edge);
-    scene.add(group);
-    return group;
-  }
-  const reviewPlate = plate(1.5, 0.8, 0.02, colors.bg);
-  const reviewBars = new Mesh(barsGeometry(1.5, 0.8, 0.004), fading(edgeGrey));
-  reviewPlate.add(reviewBars);
-  const actionTag = plate(1.05, 0.38, 0.02, colors.mark);
-  actionTag.add(
-    new Mesh(square(0.13).translate(-0.3, 0, 0.004), fading(colors.ink)),
-  );
-
-  const linkGeometry = new PlaneGeometry(0.028, 1).translate(0, -0.5, 0);
-  const links = [0, 1].map(() => {
-    const link = new Mesh(linkGeometry, fading(colors.brand));
-    scene.add(link);
-    return link;
-  });
+  // ---------- Hero: the mark made of file icons ----------
+  const hero = createLogoHero(theme, small);
+  scene.add(hero.group);
+  const art = document.querySelector<HTMLElement>('[data-art]');
+  /** The artwork's box in canvas pixels. `top` ignores scrolling. */
+  const box = { x: 0, top: 0, width: 0, height: 0, canvasWidth: 1, canvasHeight: 1 };
+  /** Seconds of the assembling animation. A still frame shows the finished mark. */
+  let intro = still ? 10 : 0;
 
   // ---------- Six-step loop ----------
   const loop = new Group();
@@ -263,8 +240,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   );
   loop.add(track, finalRing);
 
-  const disc = square(0.52);
-  const rim = squareFrame(0.54, 0.035);
+  const disc = new CircleGeometry(0.25, small ? 24 : 40);
+  const rim = new RingGeometry(0.235, 0.265, small ? 24 : 40);
   const checkGeometry = mergeGeometries([
     new PlaneGeometry(0.05, 0.14).rotateZ(Math.PI / 4).translate(-0.07, -0.025, 0),
     new PlaneGeometry(0.05, 0.25).rotateZ(-Math.PI / 4).translate(0.05, 0.015, 0),
@@ -285,8 +262,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   });
   const marker = new Group();
   marker.add(
-    new Mesh(square(0.2), fading(colors.ink)),
-    new Mesh(squareFrame(0.76, 0.045), fading(colors.ink)),
+    new Mesh(new CircleGeometry(0.09, 24), fading(colors.ink)),
+    new Mesh(new RingGeometry(0.35, 0.375, 48), fading(colors.ink)),
   );
   loop.add(marker);
 
@@ -298,7 +275,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   }
 
   // ---------- Layout ----------
-  const view = { focus: 0, textEdge: 0, chain: 0, radius: 2, halfW: 6, fit: 1 };
+  const view = { focus: 0, textEdge: 0, radius: 2, halfW: 6, fit: 1 };
 
   function layout() {
     const width = canvas.clientWidth || innerWidth;
@@ -307,20 +284,30 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
 
+    if (art) {
+      const area = art.getBoundingClientRect();
+      const origin = canvas.getBoundingClientRect();
+      box.x = area.left + area.width / 2 - origin.left;
+      box.top = area.top + area.height / 2 + (still ? -origin.top : scrollY);
+      box.width = area.width;
+      box.height = area.height;
+    }
+    box.canvasWidth = width;
+    box.canvasHeight = height;
+
     const halfH = DISTANCE * HALF_TAN;
     const halfW = halfH * camera.aspect;
     const wide = width >= 992;
     const content = Math.min(width - 32, 1200);
-    const toWorld = (px: number, z = 0) => (px / (height / 2)) * (DISTANCE - z) * HALF_TAN;
+    const toWorld = (px: number) => (px / (height / 2)) * DISTANCE * HALF_TAN;
     view.halfW = halfW;
-    // Centre of the empty right-hand column, and of the room beside the product panel.
+    // Centre of the open right-hand side.
     view.focus = wide ? toWorld(content * 0.28) : 0;
     view.textEdge = wide ? toWorld(content * 0.05) : -halfW;
-    view.chain = wide ? toWorld((content + 720) / 2 - content / 2, 1.5) : 0;
     view.radius = wide ? Math.min(2.1, toWorld(content * 0.17)) : Math.min(1.9, halfW * 0.72);
     view.fit = view.radius / 2.1;
 
-    const columns = wide ? 17 : 7;
+    const columns = wide ? 10 : 5;
     const rows = Math.ceil(count / columns);
     cards.forEach((card, i) => {
       const { u, v, w, tilt } = card;
@@ -342,8 +329,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       const column = i % columns;
       const row = Math.floor(i / columns);
       card.b = pose(
-        view.focus * 0.3 + (column - (columns - 1) / 2) * 0.62,
-        ((rows - 1) / 2 - row) * 0.74,
+        view.focus * 0.3 + (column - (columns - 1) / 2) * 1.1,
+        ((rows - 1) / 2 - row) * 0.82,
         -3.2,
       );
       // C: five clusters.
@@ -375,9 +362,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   // ---------- Scroll state ----------
   const state = { target: 0, shown: 0, area: -1, step: 0, shownStep: 0 };
   const glow = [0, 0, 0, 0, 0];
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0, seen: false };
   let clock = 0;
-  let paused = false;
   let frame = 0;
   let last = 0;
   let slowFrames = 0;
@@ -385,12 +371,10 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
 
   const current = pose();
   const centre = pose();
-  const lifted = pose();
   const dummy = new Object3D();
   const face = new Color();
   const edge = new Color();
   const bar = new Color();
-  const tip = new Vector3();
 
   function draw(dt: number) {
     const p = state.shown;
@@ -398,8 +382,6 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     const toClusters = smooth(0.36, 0.45, p);
     const toLoop = smooth(0.56, 0.66, p);
     const toEnd = smooth(0.83, 0.93, p);
-    const chain = smooth(0.21, 0.29, p) * (1 - smooth(0.36, 0.41, p));
-    const lift = smooth(0.19, 0.23, p) * (1 - toClusters);
     const loopIn = smooth(0.58, 0.66, p);
     const wide = view.focus > 0;
 
@@ -422,23 +404,19 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       const clusterWeight = toClusters * (1 - toLoop);
       if (clusterWeight > 0) current.s *= 1 + glow[card.cluster] * 0.22 * clusterWeight;
 
-      let hero = 0;
+      let held = 0;
       if (i === 0) {
-        // The one record: lifts for its review, then sits at the centre of the loop.
-        Object.assign(lifted, current);
-        lifted.x = view.chain;
-        lifted.y = 1.5;
-        lifted.z = 1.5;
-        lifted.s = 1.6;
-        lifted.rx = lifted.ry = lifted.rz = 0;
-        mix(current, lifted, lift);
+        // The one record settles at the centre of the loop.
         Object.assign(centre, pose(view.focus, 0, 0, 2.1 * view.fit));
         mix(current, centre, toLoop);
         mix(current, pose(view.focus, 0, 0, 2.6 * view.fit), toEnd);
-        hero = Math.max(lift, toLoop);
+        held = toLoop;
       } else {
         current.s *= 1 - toEnd;
       }
+
+      // The loose records appear as the mark comes apart.
+      current.s *= smooth(0.08, 0.17, p);
 
       dummy.position.set(current.x, current.y, current.z);
       dummy.rotation.set(current.rx, current.ry, current.rz);
@@ -449,9 +427,9 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       bars.setMatrixAt(i, dummy.matrix);
 
       face.copy(colors.bg);
-      edge.copy(card.accent ? colors.ink : edgeGrey);
-      bar.copy(card.accent ? colors.ink : colors.line);
-      if (card.accent) face.copy(colors.mark);
+      edge.copy(card.accent ? colors.brand : edgeGrey);
+      bar.copy(colors.line);
+      if (card.accent) face.copy(colors.tint);
       if (clusterWeight > 0) {
         const tone = clusterColors[card.cluster];
         const strength = glow[card.cluster];
@@ -463,14 +441,14 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       let fade = wide
         ? (1 - smooth(view.textEdge - 1.2, view.textEdge + 0.6, current.x)) * 0.8
         : 0;
-      fade = Math.max(fade, toLoop * 0.6) * (1 - hero);
+      fade = Math.max(fade, toLoop * 0.6) * (1 - held);
       face.lerp(colors.bg, fade);
       edge.lerp(colors.bg, fade);
       bar.lerp(colors.bg, fade);
-      if (hero > 0) {
-        face.lerp(colors.mark, hero);
-        edge.lerp(colors.ink, hero);
-        bar.lerp(colors.ink, hero);
+      if (held > 0) {
+        face.lerp(colors.tint, held);
+        edge.lerp(colors.brand, held);
+        bar.lerp(blend(colors.tint, colors.brand, 0.45), held);
       }
       faces.setColorAt(i, face);
       edges.setColorAt(i, edge);
@@ -480,23 +458,6 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-
-    // Review chain: record, then review plate, then action tag.
-    const chainOpacity = wide ? chain : 0;
-    reviewPlate.position.set(view.chain, 0, 1.5);
-    actionTag.position.set(view.chain, -1.35, 1.5);
-    setOpacity(reviewPlate, chainOpacity * smooth(0.3, 0.7, chain));
-    setOpacity(actionTag, chainOpacity * smooth(0.65, 1, chain));
-    const spans: [number, number, number][] = [
-      [1.5 - (H / 2) * 1.6, 0.4, smooth(0.15, 0.5, chain)],
-      [-0.4, -1.16, smooth(0.55, 0.85, chain)],
-    ];
-    links.forEach((link, i) => {
-      const [from, to, grow] = spans[i];
-      link.position.copy(tip.set(view.chain, from, 1.52));
-      link.scale.y = Math.max(0.001, (from - to) * grow);
-      setOpacity(link, wide && grow > 0 ? chain : 0);
-    });
 
     // Loop: outlined nodes are agent-prepared, solid nodes are person-approved.
     const states = nodeStates(p < 0.58 ? -1 : state.shownStep);
@@ -553,6 +514,28 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     fog.near = distance + 1;
     fog.far = distance + 12;
 
+    const perPixel = (distance * HALF_TAN) / (box.canvasHeight / 2);
+    const toWorldX = (px: number) => (px - box.canvasWidth / 2) * perPixel;
+    const height = lerp(y0, y1, t);
+    const toWorldY = (px: number) => height + (box.canvasHeight / 2 - px) * perPixel;
+    hero.update({
+      x: toWorldX(box.x),
+      y: toWorldY(box.top - (still ? 0 : scrollY)),
+      unit: Math.min(box.width / 439.27, box.height / 386.76) * 0.9 * perPixel,
+      distance,
+      cameraY: height,
+      progress: p,
+      intro,
+      clock,
+      dt,
+      pointer:
+        pointer.seen
+          ? { x: toWorldX(pointer.px), y: toWorldY(pointer.py) }
+          : null,
+    });
+    // Full strength for the mark, faint behind the rest of the page.
+    canvas.style.opacity = String(lerp(1, small ? 0.18 : 0.5, smooth(0.12, 0.22, p)));
+
     renderer.render(scene, camera);
   }
 
@@ -569,21 +552,22 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       layout();
     }
     last = now;
-    if (!paused) clock += dt;
-    const ease = paused ? 1 : Math.min(1, dt * 6);
+    clock += dt;
+    intro += dt;
+    const ease = Math.min(1, dt * 6);
     state.shown = lerp(state.shown, state.target, ease);
     state.shownStep = lerp(state.shownStep, state.step, ease);
-    pointer.sx = lerp(pointer.sx, paused ? 0 : pointer.x, ease * 0.5);
-    pointer.sy = lerp(pointer.sy, paused ? 0 : pointer.y, ease * 0.5);
+    pointer.sx = lerp(pointer.sx, pointer.x, ease * 0.5);
+    pointer.sy = lerp(pointer.sy, pointer.y, ease * 0.5);
     draw(dt);
-    if (!paused) request();
+    request();
   }
 
   function request() {
     if (!frame && !disposed && !still && !document.hidden) frame = requestAnimationFrame(tick);
   }
 
-  /** Draws after a change, including while motion is paused. */
+  /** Draws after a change. */
   function invalidate() {
     if (still) draw(0);
     else request();
@@ -676,6 +660,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       invalidate();
     };
     const measure = () => {
+      layout();
       centres = steps.map((el) => {
         const box = el.getBoundingClientRect();
         return box.top + scrollY + box.height / 2;
@@ -700,6 +685,9 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         'pointermove',
         (event) => {
           const { clientX, clientY } = event as PointerEvent;
+          pointer.px = clientX;
+          pointer.py = clientY;
+          pointer.seen = true;
           pointer.x = clamp((clientX / innerWidth) * 2 - 1, -1, 1);
           pointer.y = clamp(1 - (clientY / innerHeight) * 2, -1, 1);
         },
@@ -716,21 +704,6 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         request();
       }
     });
-
-    const toggle = document.querySelector<HTMLButtonElement>('.motion-toggle');
-    if (toggle) {
-      toggle.hidden = false;
-      listen(toggle, 'click', () => {
-        paused = !paused;
-        toggle.textContent = (paused ? toggle.dataset.resume : toggle.dataset.pause) ?? '';
-        last = 0;
-        request();
-      });
-      cleanups.push(() => {
-        toggle.hidden = true;
-        toggle.textContent = toggle.dataset.pause ?? '';
-      });
-    }
   }
 
   draw(0);
@@ -751,6 +724,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         }
         if (object instanceof InstancedMesh) object.dispose();
       });
+      hero.dispose();
+      canvas.style.opacity = '';
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
       renderer.dispose();

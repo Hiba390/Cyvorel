@@ -1,9 +1,19 @@
 // Writes one complete HTML file per route into dist/.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { fillTemplate, renderPage, routes } from '../src/render.ts';
+import { createServer } from 'vite';
 
+process.env.NODE_ENV = 'production';
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
+
+// Vite loads render.ts, which imports the React header.
+const vite = await createServer({
+  appType: 'custom',
+  logLevel: 'error',
+  mode: 'production',
+  server: { middlewareMode: true, hmr: false, watch: null },
+});
+const { fillTemplate, renderPage, routes } = await vite.ssrLoadModule('/src/render.ts');
 
 const csp = [
   "default-src 'self'",
@@ -35,4 +45,5 @@ for (const route of routes) {
   writeFileSync(path(`dist${route}index.html`), fillTemplate(template, renderPage(route, ctx)));
 }
 writeFileSync(path('dist/404.html'), fillTemplate(template, renderPage('/404', ctx)));
+await vite.close();
 console.log(`Pre-rendered ${routes.length} pages and 404.html`);
