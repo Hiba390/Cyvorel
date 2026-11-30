@@ -1,4 +1,6 @@
-// Every visible string, label and alternative text on the site.
+// Every visible string, label and alternative text on the site, in English.
+// Translations in src/locales are keyed by these exact strings.
+import { statuses } from './data/status.ts';
 // `npm run build` fails if a banned word appears in this file.
 
 export const brand = {
@@ -10,11 +12,13 @@ export const ui = {
   skip: 'Skip to main content',
   home: 'Cyvorel home',
   mainNav: 'Main',
+  areas: 'Solution areas',
+  areasMenu: 'Show solution areas',
   menu: 'Menu',
   closeMenu: 'Close menu',
   language: 'Language',
   languageCurrent: 'EN',
-  comingSoon: 'Coming soon',
+  darkTheme: 'Dark theme',
   signIn: 'Sign in',
   asOf: 'as of',
   todo: 'TODO(owner):',
@@ -23,10 +27,26 @@ export const ui = {
 };
 
 export const languages = [
-  { code: 'en', name: 'English', ready: true },
-  { code: 'de', name: 'Deutsch', ready: false },
-  { code: 'fr', name: 'Français', ready: false },
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+  { code: 'ur', name: 'اردو' },
+] as const;
+
+/** Month names used to write dates the same way on the server and in every browser. */
+export const months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec',
 ];
+
+/** The words on status chips. Names and labels come from data/status.ts. */
+export const statusText = {
+  names: Object.fromEntries(Object.entries(statuses).map(([key, status]) => [key, status.name])),
+  labels: {
+    Available: 'Available',
+    Limited: 'Limited',
+    'In qualification': 'In qualification',
+    Planned: 'Planned',
+  },
+};
 
 export const nav = [
   { label: 'About', href: '/about/' },
@@ -59,13 +79,13 @@ export const secondaryAction = { label: 'Explore an example', href: '/#example' 
 export const hero = {
   category: 'Agentic trust management: platform and advisory services',
   title: 'Know what needs attention and who owns the next step.',
+  /** The end of the title, shown in the brand colour. */
+  titleAccent: 'and who owns the next step.',
   support:
     'Manage quality, security, privacy, supplier and AI governance work in one platform. AI agents gather evidence, draft reviews and follow up on actions, your people make the decisions, and vCISO and vDPO advisers can help.',
   terms:
     'A vCISO is a virtual chief information security officer. A vDPO is a virtual data protection officer.',
   artAlt: 'The Cyvorel mark, a C and a y, drawn with many small file icons.',
-  /** The headline is split here, with the mark between the two halves on wide screens. */
-  titleBreak: 'and who owns the next step.',
 };
 
 export const scene = {
@@ -80,66 +100,189 @@ export const roles = {
 export const example = {
   title: 'Follow one record to its next check',
   intro:
-    'This example follows a supplier document from collection to a decision, an assigned action and a follow-up date.',
+    'Each area follows one record from collection to a decision, an assigned action and a follow-up date.',
   ribbon: 'Example data · built',
-  org: 'Marlow and Fen Logistics (a fictional organisation)',
-  recordTitle: 'Supplier review: Quillbrook Print (a fictional supplier)',
-  panelLabel: 'Example supplier review record',
   ownerLabel: 'Owner',
   dueLabel: 'Due date',
   dateLabel: 'Date',
-  /** The product window around the record. */
-  areas: ['Quality', 'Security', 'Privacy', 'Suppliers', 'AI governance'],
-  currentArea: 'Suppliers',
-  nextTitle: 'Next action',
-  nextCheckLabel: 'Next check',
   openTitle: 'Still to check',
-  open: ['The backup retention period', 'Whether the exception can close'],
-  steps: [
-    {
-      stage: 'Record',
-      role: 'agent' as const,
-      title: 'Data handling statement from the supplier',
-      body: 'An agent collected the document and filed it under the supplier.',
-      facts: [{ label: 'date', value: '2026-11-24' }],
-    },
-    {
-      stage: 'Review draft',
-      role: 'agent' as const,
-      title: 'The statement does not say how long backups are kept',
-      body: 'An agent drafted this finding and pointed to the section it read.',
-      facts: [],
-    },
-    {
-      stage: 'Review decision',
-      role: 'person' as const,
-      title: 'Accepted with one exception',
-      body: 'Jordan Ellis, security lead, read the draft and recorded the exception.',
-      facts: [{ label: 'date', value: '2026-11-27' }],
-    },
-    {
-      stage: 'Assigned action',
-      role: 'person' as const,
-      title: 'Ask the supplier to state its backup retention period',
-      body: 'Jordan Ellis assigned the action and named its owner.',
-      facts: [
-        { label: 'owner', value: 'Tamsin Roe, procurement' },
-        { label: 'due', value: '2026-12-14' },
-      ],
-    },
-    {
-      stage: 'Next check',
-      role: 'person' as const,
-      title: 'Review the reply and decide whether the exception can close',
-      body: 'Jordan Ellis set the date and will make this decision.',
-      facts: [{ label: 'date', value: '2026-12-21' }],
-    },
+  /** The five stages of every record, with who acts at each one. */
+  stages: [
+    { name: 'Record', role: 'agent' as const },
+    { name: 'Review draft', role: 'agent' as const },
+    { name: 'Review decision', role: 'person' as const },
+    { name: 'Assigned action', role: 'person' as const },
+    { name: 'Next check', role: 'person' as const },
   ],
-  caption:
-    'This example shows one supplier review with its exception. Tamsin Roe owns the next action, which is due on 14 December 2026. The backup retention period and the closure of the exception remain to be checked.',
   details: 'Details',
-  detailsAria: 'Details about what this product example does and does not show',
+  detailsAria: 'Details about what these product examples do and do not show',
 };
+
+export interface ExampleRecord {
+  key: AreaKey;
+  tab: string;
+  heading: string;
+  /** One entry for each stage, in order. */
+  steps: { title: string; date?: string; owner?: string; due?: string }[];
+  open: string[];
+  caption: string;
+}
+
+/** One fictional record for each area. All people, organisations and dates are invented. */
+export const exampleOrg = 'Marlow and Fen Logistics (a fictional organisation)';
+
+export const exampleRecords: ExampleRecord[] = [
+  {
+    key: 'quality',
+    tab: 'Quality',
+    heading: 'Complaint review: repeated late delivery notices',
+    steps: [
+      {
+        title: 'Customer complaints about late delivery notices',
+        date: '2026-11-18',
+      },
+      {
+        title: 'The complaints mention the same evening dispatch step',
+      },
+      {
+        title: 'Cause accepted for investigation',
+        date: '2026-11-23',
+      },
+      {
+        title: 'Change the point at which delivery notices are sent',
+        owner: 'Ruben Achterberg, warehouse operations',
+        due: '2026-12-11',
+      },
+      {
+        title: 'Check whether the complaint has returned',
+        date: '2027-01-08',
+      },
+    ],
+    open: ['Whether the change was made', 'Whether the complaint has returned'],
+    caption:
+      'This example shows one repeated complaint and its corrective action. Ruben Achterberg owns the next action, which is due on 11 December 2026. The effect of the change remains to be checked.',
+  },
+  {
+    key: 'security',
+    tab: 'Security',
+    heading: 'Requirements review: Harrow Retail (a fictional customer)',
+    steps: [
+      {
+        title: 'Security requirements sent by the customer',
+        date: '2026-11-19',
+      },
+      {
+        title: 'No record shows when access rights were last reviewed',
+      },
+      {
+        title: 'Gap added to the improvement plan',
+        date: '2026-11-25',
+      },
+      {
+        title: 'Review access rights and record the result',
+        owner: 'Imre Solt, IT operations',
+        due: '2026-12-16',
+      },
+      {
+        title: 'Report progress to management',
+        date: '2027-01-12',
+      },
+    ],
+    open: ['The result of the access review', 'The answer to send to the customer'],
+    caption:
+      'This example shows one gap found in a customer’s security requirements. Imre Solt owns the next action, which is due on 16 December 2026. The review result and the answer to the customer remain to be checked.',
+  },
+  {
+    key: 'privacy',
+    tab: 'Privacy',
+    heading: 'Privacy review: new appointment booking application',
+    steps: [
+      {
+        title: 'Description of the application and the data it stores',
+        date: '2026-11-20',
+      },
+      {
+        title: 'The description does not say when booking data is deleted',
+      },
+      {
+        title: 'Use paused until deletion rules are recorded',
+        date: '2026-11-26',
+      },
+      {
+        title: 'Record how long booking data is kept and how it is deleted',
+        owner: 'Callum Baird, customer service',
+        due: '2026-12-09',
+      },
+      {
+        title: 'Decide whether the application may be used',
+        date: '2026-12-15',
+      },
+    ],
+    open: ['The deletion rule for booking data', 'The decision on using the application'],
+    caption:
+      'This example shows one privacy review before a new application is used. Callum Baird owns the next action, which is due on 9 December 2026. The deletion rule and the final decision remain to be checked.',
+  },
+  {
+    key: 'suppliers',
+    tab: 'Suppliers',
+    heading: 'Supplier review: Quillbrook Print (a fictional supplier)',
+    steps: [
+      {
+        title: 'Data handling statement from the supplier',
+        date: '2026-11-24',
+      },
+      {
+        title: 'The statement does not say how long backups are kept',
+      },
+      {
+        title: 'Accepted with one exception',
+        date: '2026-11-27',
+      },
+      {
+        title: 'Ask the supplier to state its backup retention period',
+        owner: 'Tamsin Roe, procurement',
+        due: '2026-12-14',
+      },
+      {
+        title: 'Review the reply and decide whether the exception can close',
+        date: '2026-12-21',
+      },
+    ],
+    open: ['The backup retention period', 'Whether the exception can close'],
+    caption:
+      'This example shows one supplier review with its exception. Tamsin Roe owns the next action, which is due on 14 December 2026. The backup retention period and the closure of the exception remain to be checked.',
+  },
+  {
+    key: 'ai',
+    tab: 'AI governance',
+    heading: 'AI system review: a tool that drafts customer replies',
+    steps: [
+      {
+        title: 'Register entry for the reply drafting tool',
+        date: '2026-11-17',
+      },
+      {
+        title: 'The entry does not say who checks a reply before it is sent',
+      },
+      {
+        title: 'Use allowed only with a person checking each reply',
+        date: '2026-11-24',
+      },
+      {
+        title: 'Write down the checking step and who performs it',
+        owner: 'Owen Marsh, support team lead',
+        due: '2026-12-08',
+      },
+      {
+        title: 'Review the oversight record',
+        date: '2027-01-05',
+      },
+    ],
+    open: ['The written checking step', 'Whether replies are being checked'],
+    caption:
+      'This example shows one AI system in the register with an oversight decision. Owen Marsh owns the next action, which is due on 8 December 2026. The checking step and its use remain to be checked.',
+  },
+];
 
 export type AreaKey = 'quality' | 'security' | 'privacy' | 'suppliers' | 'ai';
 
@@ -616,16 +759,25 @@ export const pages: Record<string, PageCopy> = {
   },
 };
 
+/** Section headings and introductions of the About page. */
+export const about = {
+  areasTitle: 'What Cyvorel helps you manage',
+  areasIntro: 'Each area has a named owner, a review and a next step.',
+  peopleTitle: 'People stay accountable',
+  peopleIntro: 'Software and agents prepare the work. People decide what happens to it.',
+  servicesNote: 'The advice services described on this site are listed here with their availability.',
+};
+
 export const contactEmail = {
   label: 'Send your enquiry by email to',
   todo: 'add the staffed enquiry email address.',
 };
 
 export const exampleDetails = {
-  heading: 'About the product example',
+  heading: 'About the product examples',
   paragraphs: [
-    'The organisation, supplier, people and dates in the example are invented.',
-    'The example shows how a review can be recorded. It does not show that any supplier meets a standard or a legal duty.',
+    'The organisations, people, records and dates in the examples are invented.',
+    'The examples show how a review can be recorded. They do not show that any organisation meets a standard or a legal duty.',
     'The list below shows the status of each agent task. A person approves each decision.',
   ],
   statuses: ['agentCollection', 'agentDrafting', 'agentFollowUp'],

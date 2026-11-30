@@ -1,5 +1,6 @@
 // The hero artwork: the Cyvorel "Cy" mark drawn with many small file icons that
-// stream along its strokes in an endless loop.
+// stream along its strokes in an endless loop. On scroll they fall, top first, and
+// line up into the numbers 1 to 5, one for each solution area.
 // The shape is read from src/fallback.svg, so the 3D and fallback versions match.
 import {
   CanvasTexture,
@@ -286,13 +287,61 @@ function measure(points: Point[], inside: (x: number, y: number) => boolean, sma
   return { table, total };
 }
 
+// ---------- Numbers ----------
+
+/** Size of one digit, in icons. Strokes are three icons thick. */
+const COLUMNS = 8;
+const ROWS = 13;
+
+/** A filled rectangle of a digit: left, top, width and height, in icons. */
+type Block = [number, number, number, number];
+
+const top: Block = [0, 0, 8, 3];
+const middle: Block = [0, 5, 8, 3];
+const bottom: Block = [0, 10, 8, 3];
+const upperLeft: Block = [0, 3, 3, 2];
+const upperRight: Block = [5, 3, 3, 2];
+const lowerLeft: Block = [0, 8, 3, 2];
+const lowerRight: Block = [5, 8, 3, 2];
+
+/** The digits 1 to 5, one for each solution area. */
+const DIGITS: Block[][] = [
+  // 1: the upright, its flag and its foot.
+  [[3, 0, 3, 13], [1, 2, 2, 3], [1, 10, 7, 3]],
+  [top, upperRight, middle, lowerLeft, bottom],
+  [top, upperRight, [1, 5, 7, 3], lowerRight, bottom],
+  [[0, 0, 3, 8], [5, 0, 3, 13], middle],
+  [top, upperLeft, middle, lowerRight, bottom],
+];
+
+/** Where every icon of every digit sits, measured in icon spacings from its centre. */
+const SLOTS = DIGITS.flatMap((blocks, cluster) => {
+  // Blocks may overlap, so each place is listed once.
+  const places = new Set<number>();
+  for (const [left, from, width, height] of blocks) {
+    for (let y = from; y < from + height; y++) {
+      for (let x = left; x < left + width; x++) places.add(y * COLUMNS + x);
+    }
+  }
+  return [...places].map((place) => ({
+    cluster,
+    dx: (place % COLUMNS) - (COLUMNS - 1) / 2,
+    dy: (ROWS - 1) / 2 - Math.floor(place / COLUMNS),
+  }));
+});
+/** Solid icons make the cleanest digits, so they are given places first. */
+const PLACE_ORDER = [0, 1, 3, 6, 4, 2, 5];
+
 /** Spreads records evenly along every stroke. */
 function fill(small: boolean) {
   const inside = logoShape();
   const random = seeded(20);
-  return STROKES.flatMap((points) => {
-    const stroke = measure(points, inside, small);
-    const count = Math.round(stroke.total * (small ? 3 : 4.4));
+  const strokes = STROKES.map((points) => measure(points, inside, small));
+  // Enough records to fill every place in the five digits.
+  const length = strokes.reduce((sum, stroke) => sum + stroke.total, 0);
+  const density = Math.max(small ? 3 : 4.4, (SLOTS.length * 1.02) / length);
+  const records = strokes.flatMap((stroke) => {
+    const count = Math.ceil(stroke.total * density);
     return Array.from({ length: count }, (_, i) => ({
       stroke,
       start: (i + random() * 0.8) / count,
@@ -306,8 +355,37 @@ function fill(small: boolean) {
       delay: random() * 0.9,
       variant: MIX[Math.floor(random() * MIX.length)],
       focus: 0,
+      /** The record's place in a digit. Records left over fade away on the way. */
+      slot: undefined as (typeof SLOTS)[number] | undefined,
     }));
   });
+
+  // Places are dealt in a shuffled order, so the kinds of icon mix within each digit.
+  const places = SLOTS.map((slot) => ({ slot, key: random() }))
+    .sort((a, b) => a.key - b.key)
+    .map((entry) => entry.slot);
+  [...records]
+    .sort((a, b) => PLACE_ORDER.indexOf(a.variant) - PLACE_ORDER.indexOf(b.variant))
+    .forEach((record, i) => {
+      record.slot = places[i];
+    });
+  return records;
+}
+
+/**
+ * Where one digit stands, in world units: its centre, the distance between its icons and
+ * the size of a box around it. The digit being read is a little larger.
+ */
+export function digitFrame(cluster: number, clusters: HeroFrame['clusters'], glow: number) {
+  const angle = Math.PI / 2 - (cluster * Math.PI * 2) / 5;
+  const spacing = ((clusters.radius * 0.6) / ROWS) * (1 + glow * 0.18);
+  return {
+    x: clusters.x + Math.cos(angle) * clusters.radius * 0.95,
+    y: clusters.y + Math.sin(angle) * clusters.radius * 0.95,
+    spacing,
+    width: (COLUMNS + 3) * spacing,
+    height: (ROWS + 3) * spacing,
+  };
 }
 
 export interface HeroFrame {
@@ -326,6 +404,10 @@ export interface HeroFrame {
   clock: number;
   dt: number;
   pointer: { x: number; y: number } | null;
+  /** Where the five clusters form, in world units. */
+  clusters: { x: number; y: number; radius: number; fit: number };
+  /** How strongly each cluster is highlighted, 0 to 1. */
+  glow: number[];
 }
 
 export function createLogoHero(theme: Theme, small: boolean) {
@@ -348,12 +430,13 @@ export function createLogoHero(theme: Theme, small: boolean) {
   const dummy = new Object3D();
 
   function update(frame: HeroFrame) {
-    const opacity = 1 - smooth(0.025, 0.125, frame.progress);
+    // The clusters hand over to the six-step loop.
+    const opacity = 1 - smooth(0.57, 0.65, frame.progress);
     group.visible = opacity > 0.001;
     if (!group.visible) return;
-    // Scrolling loosens the mark and sends its records outwards.
-    const away = smooth(0.01, 0.13, frame.progress);
+    const morph = clamp((frame.progress - 0.03) / 0.39);
     const reach = 62 * frame.unit;
+    const { clusters, glow } = frame;
 
     for (const { mesh, members } of sets) {
       (mesh.material as MeshBasicMaterial).opacity = opacity;
@@ -385,18 +468,32 @@ export function createLogoHero(theme: Theme, small: boolean) {
         }
         tile.focus += (near - tile.focus) * Math.min(1, frame.dt * 8);
 
-        const z = tile.z + tile.focus * 0.8 + away * tile.away * 4;
+        // Records leave from the top of the mark first, so the change runs downwards.
+        const order = clamp(0.5 - y / VIEW_H);
+        const turn = smooth(0, 1, clamp((morph - order * 0.45 - tile.away * 0.08) / 0.47));
+
+        // Their place in a digit: still, upright and evenly spaced. The five digits
+        // stand in a ring, and the one for the area being read grows a little.
+        const slot = tile.slot;
+        const cluster = slot?.cluster ?? Math.floor(tile.away * 5) % 5;
+        const digit = digitFrame(cluster, clusters, glow[cluster]);
+        const toX = digit.x + (slot?.dx ?? 0) * digit.spacing;
+        const toY = digit.y + (slot?.dy ?? 0) * digit.spacing;
+        const digitSize = slot ? digit.spacing * 1.35 : 0;
+
+        // In between, they dip downwards and fan out like falling paper.
+        const arc = Math.sin(Math.PI * turn);
+        const px = lerp(baseX, toX, turn) + arc * tile.lane * 1.3;
+        const py = lerp(baseY, toY, turn) - arc * (1.1 + tile.away * 1.6);
+
+        // All digits finish on one flat plane.
+        const z = (tile.z + tile.focus * 0.8) * (1 - turn) + arc * tile.away * 1.5;
         // Keep the projected shape exact although the records sit at different depths.
         const depth = (frame.distance - z) / frame.distance;
-        dummy.position.set(
-          (baseX + x * frame.unit * away * (0.8 + tile.away * 1.6)) * depth,
-          frame.cameraY +
-            (baseY + Math.abs(y) * frame.unit * away * tile.away - frame.cameraY) * depth,
-          z,
-        );
-        dummy.scale.setScalar(
-          size * 1.45 * ends * frame.unit * depth * (0.3 + 0.7 * arrive) * (1 + tile.focus * 1.3),
-        );
+        dummy.position.set(px * depth, frame.cameraY + (py - frame.cameraY) * depth, z);
+        const logoSize = size * 1.45 * ends * frame.unit * (1 + tile.focus * 1.3);
+        dummy.scale.setScalar(lerp(logoSize, digitSize, turn) * depth * (0.3 + 0.7 * arrive));
+        dummy.rotation.z = arc * tile.lane * 0.7;
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       });

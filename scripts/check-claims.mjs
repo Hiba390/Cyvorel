@@ -3,6 +3,8 @@
 //   --publish      also fail on TODO(owner) placeholders and unconfirmed statuses
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import es from '../src/locales/es.ts';
+import ur from '../src/locales/ur.ts';
 
 export const banned = [
   ['FTR', /\bFTR\b/i],
@@ -28,10 +30,17 @@ export const banned = [
   ['certified', /\bcertified\b(?!\s+public\s+accountant)/i],
   ['Trusted by', /\btrusted\s+by\b/i],
   ['100%', /\b100\s?(%|per\s?cent)/i],
+  // Spanish equivalents. Urdu wording needs a reader's review.
+  ['en vivo / en directo', /\ben (vivo|directo|tiempo real)\b/i],
+  ['continuo', /\bcontinu(o|a|os|as|amente)\b/i],
+  ['verificado', /\bverificad[oa]s?\b/i],
+  ['certificado', /\bcertificad[oa]s?\b/i],
+  ['auditoría lista', /\blist[oa]s? para auditor/i],
+  ['con la confianza de', /\bcon la confianza de\b/i],
 ];
 
 /** The "·" separator is allowed only in the example ribbon. */
-const separator = /(?<!Example data )·/;
+const separator = /(?<!Example data |Datos de ejemplo |مثالی ڈیٹا )·/;
 
 export function findBanned(text) {
   const hits = banned.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
@@ -67,7 +76,7 @@ function main() {
   const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
   const errors = [];
 
-  for (const file of ['src/copy.ts', 'src/data/status.ts']) {
+  for (const file of ['src/copy.ts', 'src/data/status.ts', 'src/locales/es.ts', 'src/locales/ur.ts']) {
     readFileSync(path(file), 'utf8')
       .split('\n')
       .forEach((line, i) => {
@@ -79,7 +88,8 @@ function main() {
     if (!existsSync(path('dist/404.html'))) {
       errors.push('dist/ is missing or incomplete. Run the build first.');
     } else {
-      const meta = readFileSync(path('src/copy.ts'), 'utf8').match(/meta: '([^']+)'/)[1];
+      const english = readFileSync(path('src/copy.ts'), 'utf8').match(/meta: '([^']+)'/)[1];
+      const metas = { en: english, es: es[english], ur: ur[english] };
       const files = readdirSync(path('dist'), { recursive: true }).map((f) =>
         f.replaceAll('\\', '/'),
       );
@@ -91,6 +101,7 @@ function main() {
 
         const text = readableText(source);
         for (const hit of findBanned(text)) errors.push(`dist/${file} banned: ${hit}`);
+        const meta = metas[file.match(/^(es|ur)\//)?.[1] ?? 'en'];
         const h1 = source.match(/<h1\b/g)?.length ?? 0;
         if (h1 !== 1) errors.push(`dist/${file} has ${h1} h1 elements`);
         if (!source.includes(`<title>${meta}</title>`))
@@ -101,14 +112,14 @@ function main() {
           if (!existsSync(path(`dist${href}${href.endsWith('/') ? 'index.html' : ''}`)))
             errors.push(`dist/${file} links to missing page ${href}`);
         }
-        if (file === 'index.html') {
+        if (/^((es|ur)\/)?index\.html$/.test(file)) {
           const hero = source.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0];
           if (!hero) errors.push('The hero section was not found');
           else if (/\b(ISO|SOC\s?2)\b/.test(readableText(hero)))
             errors.push('The hero names a single standard');
           const primary = new Set(
-            [...source.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*data-primary(?:="[^"]*")?>([^<]+)</g)].map(
-              (m) => `${m[2]} -> ${m[1]}`,
+            [...source.matchAll(/<a\b([^>]*\sdata-primary\b[^>]*)>([^<]+)</g)].map(
+              (m) => `${m[2]} -> ${m[1].match(/href="([^"]+)"/)?.[1]}`,
             ),
           );
           if (primary.size !== 1)

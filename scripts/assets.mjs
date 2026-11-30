@@ -7,6 +7,10 @@ const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const fonts = {
   'noto-sans-mende-kikakui': ['noto-sans-mende-kikakui-latin-400-normal.woff2'],
   'noto-sans': ['noto-sans-latin-400-normal.woff2', 'noto-sans-latin-600-normal.woff2'],
+  'noto-nastaliq-urdu': [
+    'noto-nastaliq-urdu-arabic-400-normal.woff2',
+    'noto-nastaliq-urdu-arabic-600-normal.woff2',
+  ],
 };
 
 mkdirSync(path('public/static/fonts'), { recursive: true });

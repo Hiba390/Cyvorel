@@ -6,14 +6,17 @@ import { createServer } from 'vite';
 process.env.NODE_ENV = 'production';
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 
-// Vite loads render.ts, which imports the React header.
+// Vite loads render.tsx, which renders the React site.
 const vite = await createServer({
   appType: 'custom',
   logLevel: 'error',
   mode: 'production',
   server: { middlewareMode: true, hmr: false, watch: null },
+  // Leave the dependency cache of a running dev server alone.
+  cacheDir: 'node_modules/.vite-prerender',
+  optimizeDeps: { noDiscovery: true, include: [] },
 });
-const { fillTemplate, renderPage, routes } = await vite.ssrLoadModule('/src/render.ts');
+const { allRoutes, fillTemplate, renderPage } = await vite.ssrLoadModule('/src/render.tsx');
 
 const csp = [
   "default-src 'self'",
@@ -37,13 +40,19 @@ if (template === built) throw new Error('The Content-Security-Policy tag was not
 const ctx = {
   // en-CA formats the local date as YYYY-MM-DD.
   builtDate: new Date().toLocaleDateString('en-CA'),
-  fallbackSvg: readFileSync(path('src/fallback.svg'), 'utf8'),
 };
 
-for (const route of routes) {
+// The security policy refuses style attributes in HTML. The libraries that write them
+// set the same values from script, and styles.css covers the page until then.
+const page = (route) =>
+  fillTemplate(template, renderPage(route, ctx)).replace(/ style="[^"]*"/g, '');
+
+for (const route of allRoutes) {
   mkdirSync(path(`dist${route}`), { recursive: true });
-  writeFileSync(path(`dist${route}index.html`), fillTemplate(template, renderPage(route, ctx)));
+  writeFileSync(path(`dist${route}index.html`), page(route));
 }
-writeFileSync(path('dist/404.html'), fillTemplate(template, renderPage('/404', ctx)));
+for (const prefix of ['', '/es', '/ur']) {
+  writeFileSync(path(`dist${prefix}/404.html`), page(`${prefix}/404`));
+}
 await vite.close();
-console.log(`Pre-rendered ${routes.length} pages and 404.html`);
+console.log(`Pre-rendered ${allRoutes.length} pages and three 404 pages`);

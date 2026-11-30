@@ -10,3 +10,6 @@ export const ENQUIRY_EMAIL = '';
 
 /** TODO(owner): replace with the real sign-in address of the product. */
 export const SIGN_IN_URL = '/sign-in/';
+
+/** TODO(owner): public address, such as https://example.com. Links between languages need it. */
+export const SITE_URL = '';

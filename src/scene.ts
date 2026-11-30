@@ -22,6 +22,7 @@ import {
   Shape,
   ShapeGeometry,
   TorusGeometry,
+  Vector3,
   WebGLRenderer,
   type BufferGeometry,
   type Material,
@@ -29,7 +30,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createLogoHero } from './logo-hero.ts';
+import { createLogoHero, digitFrame } from './logo-hero.ts';
 import { NODE_KINDS, nodeStates } from './loop.ts';
 import { readTheme } from './theme.ts';
 
@@ -37,11 +38,14 @@ export interface SceneOptions {
   canvas: HTMLCanvasElement;
   /** Reduced motion: render one composed frame, with no animation or camera travel. */
   still: boolean;
+  /** Start with the mark already assembled, as when the colours change. */
+  settled?: boolean;
   onLost: () => void;
 }
 
 export interface SceneHandle {
-  dispose(): void;
+  /** `keepContext` leaves the canvas usable for a new scene. */
+  dispose(options?: { keepContext?: boolean }): void;
 }
 
 const FOV = 35;
@@ -141,7 +145,7 @@ function mix(into: Pose, to: Pose, t: number) {
   into.s = lerp(into.s, to.s, t);
 }
 
-export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandle {
+export function createScene({ canvas, still, settled, onLost }: SceneOptions): SceneHandle {
   const theme = readTheme();
   const small = matchMedia('(max-width: 61.99rem)').matches;
   const count = small ? 28 : 56;
@@ -151,12 +155,13 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: false,
+    alpha: true,
     powerPreference: 'default',
   });
   let pixelRatio = Math.min(devicePixelRatio, small ? 1.5 : 2);
   renderer.setPixelRatio(pixelRatio);
-  renderer.setClearColor(new Color(theme.bg), 1);
+  // Transparent, so the page background shows through in either theme.
+  renderer.setClearColor(new Color(theme.bg), 0);
 
   const colors = {
     bg: new Color(theme.bg),
@@ -180,9 +185,9 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   const fog = new Fog(colors.bg, DISTANCE + 1, DISTANCE + 12);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
-  const sun = new DirectionalLight(colors.bg, 0.9);
+  const sun = new DirectionalLight(0xffffff, 0.9);
   sun.position.set(3, 5, 6);
-  scene.add(new AmbientLight(colors.bg, 2.6), sun);
+  scene.add(new AmbientLight(0xffffff, 2.6), sun);
 
   // ---------- Record cards (instanced) ----------
   const W = 0.62;
@@ -212,8 +217,6 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     tilt: [random() - 0.5, random() - 0.5, random() - 0.5] as const,
     accent: i === 0,
     cluster: i % 5,
-    a: pose(),
-    b: pose(),
     c: pose(),
     d: pose(),
   }));
@@ -228,7 +231,42 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   /** The artwork's box in canvas pixels. `top` ignores scrolling. */
   const box = { x: 0, top: 0, width: 0, height: 0, canvasWidth: 1, canvasHeight: 1 };
   /** Seconds of the assembling animation. A still frame shows the finished mark. */
-  let intro = still ? 10 : 0;
+  let intro = still || settled ? 10 : 0;
+
+  // ---------- The number being read ----------
+  // A box over its digit. Blending by difference inverts every colour beneath it, in
+  // either theme. Phones show the digits faintly behind the cards, so they get none.
+  const highlight = still || small ? null : document.createElement('div');
+  if (highlight) {
+    highlight.className = 'digit-marker';
+    highlight.setAttribute('aria-hidden', 'true');
+    canvas.after(highlight);
+    cleanups.push(() => highlight.remove());
+  }
+  const onScreen = new Vector3();
+
+  function placeHighlight(
+    p: number,
+    clusters: Parameters<typeof digitFrame>[1],
+    perPixel: number,
+  ) {
+    if (!highlight) return;
+    const area = state.area;
+    // Only while the five numbers stand complete.
+    const shown = area < 0 ? 0 : smooth(0.36, 0.41, p) * (1 - smooth(0.57, 0.62, p));
+    highlight.style.opacity = String(shown);
+    if (area < 0) return;
+    const digit = digitFrame(area, clusters, glow[area]);
+    camera.updateMatrixWorld();
+    onScreen.set(digit.x, digit.y, 0).project(camera);
+    const width = digit.width / perPixel;
+    const height = digit.height / perPixel;
+    const x = ((onScreen.x + 1) / 2) * box.canvasWidth - width / 2;
+    const y = ((1 - onScreen.y) / 2) * box.canvasHeight - height / 2;
+    highlight.style.width = `${width}px`;
+    highlight.style.height = `${height}px`;
+    highlight.style.transform = `translate(${x}px, ${y}px)`;
+  }
 
   // ---------- Six-step loop ----------
   const loop = new Group();
@@ -275,7 +313,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   }
 
   // ---------- Layout ----------
-  const view = { focus: 0, textEdge: 0, radius: 2, halfW: 6, fit: 1 };
+  const view = { focus: 0, radius: 2, halfW: 6, fit: 1 };
 
   function layout() {
     const width = canvas.clientWidth || innerWidth;
@@ -298,41 +336,19 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     const halfH = DISTANCE * HALF_TAN;
     const halfW = halfH * camera.aspect;
     const wide = width >= 992;
-    const content = Math.min(width - 32, 1200);
+    const wrap = document.querySelector<HTMLElement>('main .wrap');
+    const content = wrap?.clientWidth ?? width;
     const toWorld = (px: number) => (px / (height / 2)) * DISTANCE * HALF_TAN;
     view.halfW = halfW;
     // Centre of the open right-hand side.
-    view.focus = wide ? toWorld(content * 0.28) : 0;
-    view.textEdge = wide ? toWorld(content * 0.05) : -halfW;
+    // The open side is on the left when the page reads from right to left.
+    const side = document.documentElement.dir === 'rtl' ? -1 : 1;
+    view.focus = wide ? side * toWorld(content * 0.25) : 0;
     view.radius = wide ? Math.min(2.1, toWorld(content * 0.17)) : Math.min(1.9, halfW * 0.72);
     view.fit = view.radius / 2.1;
 
-    const columns = wide ? 10 : 5;
-    const rows = Math.ceil(count / columns);
-    cards.forEach((card, i) => {
+    cards.forEach((card) => {
       const { u, v, w, tilt } = card;
-      // A: loose and slightly out of order, mostly beside the headline.
-      // On wide screens only a few cards stray behind the text.
-      const stray = wide && i % 8 === 3;
-      const from = !wide ? -halfW * 1.05 : stray ? -halfW : view.textEdge;
-      const to = !wide ? halfW * 1.05 : stray ? view.textEdge : halfW * 1.08;
-      card.a = pose(
-        lerp(from, to, u),
-        (v - 0.5) * 2 * halfH * 0.95,
-        lerp(-3.5, 1.2, w),
-        lerp(0.6, 1.05, (u * 7 + v * 3) % 1),
-        tilt[0] * 0.55,
-        tilt[1] * 0.7,
-        tilt[2] * 0.7,
-      );
-      // B: a tidy wall behind the product panel.
-      const column = i % columns;
-      const row = Math.floor(i / columns);
-      card.b = pose(
-        view.focus * 0.3 + (column - (columns - 1) / 2) * 1.1,
-        ((rows - 1) / 2 - row) * 0.82,
-        -3.2,
-      );
       // C: five clusters.
       const angle = Math.PI / 2 - (card.cluster * Math.PI * 2) / 5;
       const reach = view.radius * 0.95;
@@ -378,25 +394,21 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
 
   function draw(dt: number) {
     const p = state.shown;
-    const toWall = smooth(0.13, 0.25, p);
     const toClusters = smooth(0.36, 0.45, p);
     const toLoop = smooth(0.56, 0.66, p);
     const toEnd = smooth(0.83, 0.93, p);
     const loopIn = smooth(0.58, 0.66, p);
-    const wide = view.focus > 0;
 
     for (let k = 0; k < 5; k++) {
       glow[k] = lerp(glow[k], state.area === k ? 1 : 0, still ? 1 : Math.min(1, dt * 7));
     }
 
     cards.forEach((card, i) => {
-      Object.assign(current, card.a);
-      mix(current, card.b, toWall);
-      mix(current, card.c, toClusters);
+      Object.assign(current, card.c);
       mix(current, card.d, toLoop);
 
       // Very subtle idle drift. The wall holds still.
-      const loose = 1 - toWall * (1 - toClusters);
+      const loose = 1;
       current.x += Math.sin(clock * 0.23 + card.phase) * 0.06 * loose;
       current.y += Math.cos(clock * 0.19 + card.phase * 1.7) * 0.07 * loose;
       current.rz += Math.sin(clock * 0.17 + card.phase) * 0.035 * loose;
@@ -415,8 +427,8 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         current.s *= 1 - toEnd;
       }
 
-      // The loose records appear as the mark comes apart.
-      current.s *= smooth(0.08, 0.17, p);
+      // Cards take over from the file clusters as the loop forms.
+      current.s *= smooth(0.57, 0.66, p);
 
       dummy.position.set(current.x, current.y, current.z);
       dummy.rotation.set(current.rx, current.ry, current.rz);
@@ -438,10 +450,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         bar.lerp(blend(colors.bg, tone, lerp(0.3, 0.8, strength)), clusterWeight);
       }
       // Fade cards that sit behind text, and cards that recede behind the loop.
-      let fade = wide
-        ? (1 - smooth(view.textEdge - 1.2, view.textEdge + 0.6, current.x)) * 0.8
-        : 0;
-      fade = Math.max(fade, toLoop * 0.6) * (1 - held);
+      const fade = toLoop * 0.6 * (1 - held);
       face.lerp(colors.bg, fade);
       edge.lerp(colors.bg, fade);
       bar.lerp(colors.bg, fade);
@@ -518,10 +527,11 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     const toWorldX = (px: number) => (px - box.canvasWidth / 2) * perPixel;
     const height = lerp(y0, y1, t);
     const toWorldY = (px: number) => height + (box.canvasHeight / 2 - px) * perPixel;
+    const clusters = { x: view.focus, y: height, radius: view.radius, fit: view.fit };
     hero.update({
       x: toWorldX(box.x),
-      y: toWorldY(box.top - (still ? 0 : scrollY)),
-      unit: Math.min(box.width / 439.27, box.height / 386.76) * 0.9 * perPixel,
+      y: toWorldY(box.top - (still ? 0 : Math.min(scrollY * 0.35, box.top * 0.3))),
+      unit: Math.min(box.width / 439.27, box.height / 386.76) * 0.97 * perPixel,
       distance,
       cameraY: height,
       progress: p,
@@ -532,9 +542,16 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
         pointer.seen
           ? { x: toWorldX(pointer.px), y: toWorldY(pointer.py) }
           : null,
+      clusters,
+      glow,
     });
-    // Full strength for the mark, faint behind the rest of the page.
-    canvas.style.opacity = String(lerp(1, small ? 0.18 : 0.5, smooth(0.12, 0.22, p)));
+    placeHighlight(p, clusters, perPixel);
+    // Full strength for the mark and the clusters, softer while they pass behind text.
+    const passing = smooth(0.07, 0.15, p) * (1 - smooth(0.36, 0.44, p));
+    const later = smooth(0.58, 0.68, p);
+    canvas.style.opacity = String(
+      small ? lerp(1, 0.18, smooth(0.07, 0.15, p)) : 1 - passing * 0.65 - later * 0.2,
+    );
 
     renderer.render(scene, camera);
   }
@@ -676,6 +693,21 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
     });
     ScrollTrigger.refresh();
     measure();
+
+    // Opening a panel changes the page height, so the scroll positions are measured again.
+    let height = document.body.offsetHeight;
+    let pending = 0;
+    const resized = new ResizeObserver(() => {
+      if (Math.abs(document.body.offsetHeight - height) < 2) return;
+      height = document.body.offsetHeight;
+      clearTimeout(pending);
+      pending = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+    });
+    resized.observe(document.body);
+    cleanups.push(() => {
+      resized.disconnect();
+      clearTimeout(pending);
+    });
     state.shown = state.target;
     state.shownStep = state.step;
 
@@ -710,7 +742,7 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
   request();
 
   return {
-    dispose() {
+    dispose({ keepContext = false } = {}) {
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(frame);
@@ -729,6 +761,15 @@ export function createScene({ canvas, still, onLost }: SceneOptions): SceneHandl
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
       renderer.dispose();
+      // When the page is left, a new canvas is made on the next visit, so the context
+      // can be released. A lost context cannot be used again on this canvas.
+      if (!keepContext) renderer.forceContextLoss();
+      else {
+        // The next renderer expects the context with its upload settings untouched.
+        const gl = renderer.getContext();
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      }
     },
   };
 }
