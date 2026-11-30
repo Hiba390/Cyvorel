@@ -1,0 +1,18 @@
+<svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <g transform="translate(40 40) rotate(-9)"><rect class="art-card" width="58" height="76"/><path class="art-line" d="M10 18h38M10 32h26M10 46h34M10 60h20"/></g>
+  <g transform="translate(88 156) rotate(7)"><rect class="art-card-brand" width="58" height="76"/><path class="art-line" d="M10 18h34M10 32h38M10 46h22"/></g>
+  <g transform="translate(24 276) rotate(-4)"><rect class="art-card" width="58" height="76"/><path class="art-line" d="M10 18h38M10 32h28M10 46h36M10 60h24"/></g>
+  <g transform="translate(104 372) rotate(11)"><rect class="art-card" width="58" height="76"/><path class="art-line" d="M10 18h26M10 32h36M10 46h30"/></g>
+  <g transform="translate(168 20) rotate(6)"><rect class="art-card" width="44" height="58"/><path class="art-line" d="M8 15h28M8 27h18M8 39h24"/></g>
+  <g transform="translate(512 18) rotate(-8)"><rect class="art-card" width="44" height="58"/><path class="art-line" d="M8 15h22M8 27h28M8 39h16"/></g>
+  <g transform="translate(528 410) rotate(5)"><rect class="art-card" width="44" height="58"/><path class="art-line" d="M8 15h28M8 27h20M8 39h26"/></g>
+  <path class="art-link" d="M150 196H200V250H240"/>
+  <circle class="art-loop" cx="390" cy="250" r="150"/>
+  <g transform="translate(346 192)"><rect class="art-card-brand" width="88" height="116"/><path class="art-line" d="M16 28h56M16 48h40M16 68h50M16 88h30"/></g>
+  <g transform="translate(390 100)"><rect class="art-person" x="-22" y="-22" width="44" height="44"/><path class="art-check" d="M-10 1l7 7 13-14"/></g>
+  <g transform="translate(520 175)"><rect class="art-person" x="-22" y="-22" width="44" height="44"/><path class="art-check" d="M-10 1l7 7 13-14"/></g>
+  <g transform="translate(520 325)"><rect class="art-person" x="-22" y="-22" width="44" height="44"/><path class="art-check" d="M-10 1l7 7 13-14"/></g>
+  <g transform="translate(390 400)"><rect class="art-person" x="-22" y="-22" width="44" height="44"/><path class="art-check" d="M-10 1l7 7 13-14"/></g>
+  <rect class="art-agent" x="238" y="303" width="44" height="44"/>
+  <rect class="art-pending" x="238" y="153" width="44" height="44"/>
+</svg>
