@@ -455,8 +455,6 @@ const dictionary: Record<string, string> = {
     "El ejemplo del producto en la página de inicio sigue un registro hasta su próxima comprobación. La página Cómo funciona describe los seis pasos y quién hace qué.",
   "See one review from record to next check.":
     "Vea una revisión desde el registro hasta la próxima comprobación.",
-  "About Cyvorel":
-    "Acerca de Cyvorel",
   "Cyvorel is an agentic trust management platform with advisory services. Agents help gather and draft, and people approve the outcomes.":
     "Cyvorel es una plataforma de gestión de la confianza con agentes y servicios de asesoramiento. Los agentes ayudan a reunir información y redactar, y las personas aprueban los resultados.",
   "Cyvorel and AvaronX":
@@ -609,6 +607,8 @@ const dictionary: Record<string, string> = {
     "Previsto",
   "Skip to main content":
     "Saltar al contenido principal",
+  "Back to Solutions":
+    "Volver a Soluciones",
   "Cyvorel home":
     "Inicio de Cyvorel",
   "Main":

@@ -24,6 +24,7 @@ export const ui = {
   todo: 'TODO(owner):',
   nextStep: 'Get started',
   breadcrumbHome: 'Home',
+  backToSolutions: 'Back to Solutions',
 };
 
 export const languages = [
@@ -636,7 +637,7 @@ export const pages: Record<string, PageCopy> = {
     next: { label: 'Explore an example', href: '/#example', text: 'See one review from record to next check.' },
   },
   '/about/': {
-    heading: 'About Cyvorel',
+    heading: 'About',
     lead: 'Cyvorel is an agentic trust management platform with advisory services. Agents help gather and draft, and people approve the outcomes.',
     sections: [
       {

@@ -1,5 +1,5 @@
 // Every page other than the home page: a page head, its sections and one next step.
-import { ChevronRight, Eye, PenLine, Stamp } from 'lucide-react';
+import { ArrowLeft, Eye, PenLine, Stamp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type * as en from '../copy.ts';
 import { c } from '../i18n.ts';
@@ -22,6 +22,22 @@ import { Accordion } from '../components/ui/accordion.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
 import { About } from './about.tsx';
 
+/** A solid brand-green house. The door takes the page colour: white, or near black in dark. */
+function HomeIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 3 21.5 10.8H20.3V21H3.7V10.8H2.5Z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M9.4 21.9V15.4Q9.4 14.4 10.4 14.4H13.6Q14.6 14.4 14.6 15.4V21.9Z" fill="var(--bg)" />
+    </svg>
+  );
+}
+
 export function PageHead({
   path,
   title,
@@ -37,13 +53,16 @@ export function PageHead({
   return (
     <div className="wrap page-top">
       <p className="crumbs">
-        <SmartLink href="/">{c.ui.breadcrumbHome}</SmartLink>
         {inSolutions ? (
-          <>
-            <ChevronRight size={14} aria-hidden="true" />
-            <SmartLink href="/solutions/">{c.pages['/solutions/'].heading}</SmartLink>
-          </>
-        ) : null}
+          // A solution area goes back one level. The Solutions page leads on to home.
+          <SmartLink className="back-link" href="/solutions/" aria-label={c.ui.backToSolutions}>
+            <ArrowLeft size={20} aria-hidden="true" />
+          </SmartLink>
+        ) : (
+          <SmartLink className="home-link" href="/" aria-label={c.ui.breadcrumbHome}>
+            <HomeIcon />
+          </SmartLink>
+        )}
       </p>
       <div className="page-head">
         <h1>{title}</h1>
@@ -58,7 +77,7 @@ export function PageHead({
 function AreaSwitcher({ path }: { path: string }) {
   return (
     <nav className="area-switcher" aria-label={c.ui.areas}>
-      <ul data-snap>
+      <ul>
         {c.solutions.items.map((item) => {
           const Icon = areaIcons[item.key];
           return (

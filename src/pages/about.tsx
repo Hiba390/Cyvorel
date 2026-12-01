@@ -10,11 +10,7 @@ export function About({ page }: { page: en.PageCopy }) {
   const [company, services] = page.sections;
   return (
     <main id="main" tabIndex={-1} className="page">
-      <PageHead path="/about/" title={page.heading} side={<p>{page.lead}</p>}>
-        <div className="about-mark" data-snap="self">
-          <img src="/cyvorel-logo.svg" alt="" width="440" height="387" />
-        </div>
-      </PageHead>
+      <PageHead path="/about/" title={page.heading} side={<p>{page.lead}</p>} />
       <Band title={a.areasTitle} side={<p>{a.areasIntro}</p>}>
         <SolutionCards level={3} />
       </Band>

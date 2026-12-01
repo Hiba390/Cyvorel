@@ -455,8 +455,6 @@ const dictionary: Record<string, string> = {
     "ہوم پیج پر دی گئی مثال ایک ریکارڈ کو اگلی جانچ تک دکھاتی ہے۔ طریقۂ کار کا صفحہ چھ مرحلے اور ہر ایک کا کردار بیان کرتا ہے۔",
   "See one review from record to next check.":
     "ایک جائزہ ریکارڈ سے اگلی جانچ تک دیکھیں۔",
-  "About Cyvorel":
-    "Cyvorel کا تعارف",
   "Cyvorel is an agentic trust management platform with advisory services. Agents help gather and draft, and people approve the outcomes.":
     "Cyvorel مشاورتی خدمات کے ساتھ ایجنٹس پر مبنی اعتماد کے انتظام کا پلیٹ فارم ہے۔ ایجنٹ مواد جمع کرنے اور مسودے بنانے میں مدد کرتے ہیں، اور نتائج کی منظوری لوگ دیتے ہیں۔",
   "Cyvorel and AvaronX":
@@ -609,6 +607,8 @@ const dictionary: Record<string, string> = {
     "منصوبے میں",
   "Skip to main content":
     "اصل مواد پر جائیں",
+  "Back to Solutions":
+    "حل کے صفحے پر واپس",
   "Cyvorel home":
     "Cyvorel ہوم",
   "Main":
