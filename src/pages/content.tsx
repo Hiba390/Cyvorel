@@ -9,11 +9,9 @@ import {
   Band,
   PrimaryButton,
   primaryAction,
-  RoleList,
   ServiceCards,
   SolutionCards,
   StatusList,
-  StepAccordion,
   Todo,
 } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
@@ -21,6 +19,8 @@ import { SmartLink } from '../components/site/smart-link.tsx';
 import { Accordion } from '../components/ui/accordion.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
 import { About } from './about.tsx';
+import { HowItWorks } from './how-it-works.tsx';
+import { Resources } from './resources.tsx';
 
 /** A solid brand-green house. The door takes the page colour: white, or near black in dark. */
 function HomeIcon() {
@@ -142,7 +142,7 @@ export function NextStep({ page }: { page: en.PageCopy }) {
   );
 }
 
-function Accountability({ page }: { page: en.PageCopy }) {
+export function Accountability({ page }: { page: en.PageCopy }) {
   const a = c.accountability;
   const who = page.accountability;
   if (!who) return null;
@@ -185,35 +185,14 @@ function Extras({ path }: { path: string }) {
       </Band>
     );
   }
-  if (path !== '/how-it-works/') return null;
-  const details = c.exampleDetails;
-  return (
-    <>
-      <Band title={c.how.title} id="steps" side={<p>{c.how.intro}</p>}>
-        <StepAccordion />
-      </Band>
-      <Band title={c.how.whoTitle}>
-        <RoleList />
-      </Band>
-      <Band
-        id="example-details"
-        title={details.heading}
-        side={
-          <>
-            {details.paragraphs.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <StatusList keys={details.statuses} />
-          </>
-        }
-      />
-    </>
-  );
+  return null;
 }
 
 export function ContentPage({ path }: { path: string }) {
   const page = c.pages[path];
   if (path === '/about/') return <About page={page} />;
+  if (path === '/how-it-works/') return <HowItWorks page={page} />;
+  if (path === '/resources/') return <Resources page={page} />;
   return (
     <main id="main" tabIndex={-1} className="page">
       <PageHead

@@ -64,7 +64,7 @@ src/
 | --- | --- | --- |
 | Pages and navigation | React Router | `app.tsx`, `route-effects.tsx` |
 | Solutions menu | Radix NavigationMenu | `navbar-1.tsx` |
-| Accordions | Radix Accordion | `ui/accordion.tsx` (how it works, services, page sections) |
+| Accordions | Radix Accordion | `ui/accordion.tsx` (services, page sections) |
 | Smooth scrolling | Lenis (`lenis/react`) | `smooth-scroll.tsx` |
 | Menu animation | Motion | `navbar-1.tsx` |
 | Icons | lucide-react | throughout |

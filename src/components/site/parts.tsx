@@ -1,5 +1,5 @@
 // Small pieces and sections shared by the pages. All wording comes from copy.ts.
-import { ArrowUpRight, Bot, UserCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bot, Landmark, MessagesSquare, UserCheck, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { c } from '../../i18n.ts';
 import { statuses, type StatusKey } from '../../data/status.ts';
@@ -138,7 +138,7 @@ export function SolutionCards({ level }: { level: 2 | 3 }) {
   );
 }
 
-function StepDetail({ step }: { step: (typeof c.how.steps)[number] }) {
+export function StepDetail({ step }: { step: (typeof c.how.steps)[number] }) {
   return (
     <>
       <p>{step.body}</p>
@@ -175,18 +175,33 @@ export function StepCards() {
   );
 }
 
-export function StepAccordion() {
+/** One icon for each row of c.how.who, in the same order. */
+const roleIcons = [Bot, UserCheck, MessagesSquare, Wrench, Landmark];
+
+/** Who does what, as icon rows for the About and How it works pages. */
+export function RoleRows() {
   return (
-    <Accordion
-      snap
-      className="step-accordion"
-      items={c.how.steps.map((step, i) => ({
-        value: `step-${i + 1}`,
-        lead: stepNumber(i),
-        title: step.title,
-        content: <StepDetail step={step} />,
-      }))}
-    />
+    <ul className="row-list" data-snap>
+      {c.how.who.map((who, i) => {
+        const Icon = roleIcons[i];
+        return (
+          <Reveal as="li" key={who.name} className="list-row role-row card">
+            <span className="icon-tile">
+              <Icon size={22} aria-hidden="true" />
+            </span>
+            <div>
+              <h3>{who.name}</h3>
+              <p>{who.text}</p>
+              {'status' in who && who.status ? (
+                <StatusChip id={who.status} withName={false} />
+              ) : null}
+            </div>
+            {/* Shown only where the first two roles sit side by side. */}
+            {i === 0 ? <ArrowRight className="handoff" size={22} aria-hidden="true" /> : null}
+          </Reveal>
+        );
+      })}
+    </ul>
   );
 }
 
