@@ -15,6 +15,7 @@ export function About({ page }: { page: en.PageCopy }) {
           <img src="/cyvorel-logo.svg" alt="" width="440" height="387" />
         </div> */}
       </PageHead>
+      <PageHead path="/about/" title={page.heading} side={<p>{page.lead}</p>} />
       <Band title={a.areasTitle} side={<p>{a.areasIntro}</p>}>
         <SolutionCards level={3} />
       </Band>

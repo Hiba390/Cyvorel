@@ -234,15 +234,19 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
   let intro = still || settled ? 10 : 0;
 
   // ---------- The number being read ----------
-  // A box over its digit. Blending by difference inverts every colour beneath it, in
-  // either theme. Phones show the digits faintly behind the cards, so they get none.
-  const highlight = still || small ? null : document.createElement('div');
-  if (highlight) {
-    highlight.className = 'digit-marker';
-    highlight.setAttribute('aria-hidden', 'true');
-    canvas.after(highlight);
-    cleanups.push(() => highlight.remove());
-  }
+  // A box over its digit, in three blended layers: remove colour, invert, tint green.
+  // Phones show the digits faintly behind the cards, so they get none.
+  const highlight =
+    still || small
+      ? []
+      : ['grey', 'invert', 'tint'].map((layer) => {
+          const element = document.createElement('div');
+          element.className = `digit-marker digit-marker-${layer}`;
+          element.setAttribute('aria-hidden', 'true');
+          return element;
+        });
+  canvas.after(...highlight);
+  cleanups.push(() => highlight.forEach((element) => element.remove()));
   const onScreen = new Vector3();
 
   function placeHighlight(
@@ -250,11 +254,11 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     clusters: Parameters<typeof digitFrame>[1],
     perPixel: number,
   ) {
-    if (!highlight) return;
+    if (!highlight.length) return;
     const area = state.area;
     // Only while the five numbers stand complete.
     const shown = area < 0 ? 0 : smooth(0.36, 0.41, p) * (1 - smooth(0.57, 0.62, p));
-    highlight.style.opacity = String(shown);
+    for (const element of highlight) element.style.opacity = String(shown);
     if (area < 0) return;
     const digit = digitFrame(area, clusters, glow[area]);
     camera.updateMatrixWorld();
@@ -263,9 +267,11 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     const height = digit.height / perPixel;
     const x = ((onScreen.x + 1) / 2) * box.canvasWidth - width / 2;
     const y = ((1 - onScreen.y) / 2) * box.canvasHeight - height / 2;
-    highlight.style.width = `${width}px`;
-    highlight.style.height = `${height}px`;
-    highlight.style.transform = `translate(${x}px, ${y}px)`;
+    for (const { style } of highlight) {
+      style.width = `${width}px`;
+      style.height = `${height}px`;
+      style.transform = `translate(${x}px, ${y}px)`;
+    }
   }
 
   // ---------- Six-step loop ----------

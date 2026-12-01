@@ -58,7 +58,7 @@ export function Home({ builtDate }: { builtDate: string }) {
           <section ref={hero} id="hero" className="hero" aria-labelledby="hero-title" data-scene="hero">
             <div className="row">
               <div className="cell cell-6">
-                <h1 id="hero-title" className="cell-middle">
+                <h1 id="hero-title">
                   {h.title.slice(0, -h.titleAccent.length)}
                   <span>{h.titleAccent}</span>
                 </h1>

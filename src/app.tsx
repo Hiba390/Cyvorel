@@ -6,7 +6,6 @@ import { pages } from './copy.ts';
 import { c } from './i18n.ts';
 import { mountScene } from './lib/scene-loader.ts';
 import { Footer } from './components/site/footer.tsx';
-import { GridSnap } from './components/site/grid-snap.tsx';
 import { RouteEffects } from './components/site/route-effects.tsx';
 import { SmoothScroll } from './components/site/smooth-scroll.tsx';
 import { Navbar1 } from './components/ui/navbar-1.tsx';
@@ -44,7 +43,10 @@ function useSpotlight() {
   useEffect(() => {
     if (!matchMedia('(pointer: fine)').matches) return;
     const move = (event: PointerEvent) => {
-      const card = (event.target as Element).closest?.<HTMLElement>('.card, .record, .accordion-item, .area-switcher li');
+      // A fold inside a service card leaves the light to the card around it.
+      const card = (event.target as Element).closest?.<HTMLElement>(
+        '.card, .record, .accordion-item:not(.service .accordion-item)',
+      );
       if (!card) return;
       const box = card.getBoundingClientRect();
       card.style.setProperty('--x', `${event.clientX - box.left}px`);
@@ -97,8 +99,6 @@ export function App({ builtDate }: { builtDate: string }) {
       </div>
       <Footer />
       <SmoothScroll />
-      {/* Before RouteEffects, so scrolling is measured on the seated layout. */}
-      <GridSnap />
       <RouteEffects />
     </div>
   );

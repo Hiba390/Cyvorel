@@ -351,7 +351,7 @@ html.menu-open {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin: 1.5rem 0 1rem;
+  margin: 1rem 0 0.5rem;
 }
 
 /*
@@ -359,7 +359,7 @@ html.menu-open {
  * Backgrounds paint below the 3D canvas, content above it.
  */
 .band {
-  padding-block: clamp(2.5rem, 4vw, 4rem);
+  padding-block: clamp(1.25rem, 2.2vw, 2rem);
 }
 
 .is-home main section .wrap {
@@ -370,7 +370,7 @@ html.menu-open {
 .band-head,
 .page-head {
   display: grid;
-  gap: 1.25rem clamp(2rem, 5vw, 6rem);
+  gap: 0.5rem;
   align-items: start;
 }
 
@@ -380,7 +380,7 @@ html.menu-open {
 }
 
 .band-side {
-  max-width: 38rem;
+  max-width: 44rem;
   color: var(--text-2);
   font-size: 1.125rem;
 }
@@ -391,12 +391,15 @@ html.menu-open {
 
 /* One distance from a title to its body, on every page. */
 :root {
-  --title-gap: 1.5rem;
+  --title-gap: 1rem;
 }
 
 .band-head+.band-body,
 .page-top>.area-switcher,
 .page-top>.about-mark {
+=======
+.band-head + .band-body,
+.page-top > .area-switcher {
   margin-top: var(--title-gap);
 }
 
@@ -422,7 +425,7 @@ html.menu-open {
 }
 
 .sub-title {
-  margin: 2.5rem 0 var(--title-gap);
+  margin: 1.5rem 0 var(--title-gap);
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   letter-spacing: -0.02em;
 }
@@ -619,47 +622,95 @@ html.menu-open {
   color: var(--text-2);
 }
 
+=======
+.page-top > .crumbs {
+  margin-bottom: 0.25rem;
+}
+  
 .crumbs a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 40px;
 }
 
+.crumbs .home-link {
+  min-width: 32px;
+  color: var(--brand);
+}
+.crumbs .home-link:hover {
+  color: var(--brand-dark);
+}
+/* Back to the Solutions page: an arrow in a circle. */
+.crumbs .back-link {
+  justify-content: center;
+  width: 40px;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  color: var(--brand);
+  transition:
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+.crumbs .back-link:hover {
+  background: var(--brand);
+  color: var(--bg);
+}
+/* A tab bar for moving between the areas: two columns on phones, one row on desktop. */
+
 .area-switcher ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
   margin: 0;
-  padding: 0;
+  padding: 0.375rem;
+  list-style: none;
+  background: var(--wash);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--bg));
+  border-radius: 14px;
+}
+.area-switcher li:last-child {
+  grid-column: 1 / -1;
 }
 
 .area-switcher a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0.45rem 1.1rem;
-  border: var(--hair);
-  border-radius: 99px;
-  background: var(--bg);
-  color: var(--ink);
+  justify-content: center;
+  gap: 0.55rem;
+  height: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 9px;
+  color: var(--text-2);
   font-size: 0.93rem;
+  line-height: 1.3;
+  text-align: center;
   text-decoration: none;
   transition:
     background-color 0.2s var(--ease-out),
-    border-color 0.2s var(--ease-out);
+    color 0.2s var(--ease-out);
+}
+.area-switcher svg {
+  flex: none;
 }
 
 .area-switcher a:hover {
-  border-color: var(--ink);
+  background: var(--bg);
   color: var(--ink);
 }
 
 .area-switcher a[aria-current='page'] {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--brand);
   color: var(--bg);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 62rem) {
+  .area-switcher ul {
+    display: flex;
+  }
+  .area-switcher li {
+    flex: 1 1 auto;
+  }
 }
 
 .contact {
@@ -1286,9 +1337,15 @@ html.menu-open {
 .service .accordion-body {
   padding: 0.5rem 0 0;
 }
+  
+.cell--flush .note,
+.is-page .band-body .note {
+  padding: 0.75rem var(--grid-pad);
+  margin: 0;
+}
 
 .note {
-  margin: 1.5rem 0 0;
+  margin: 1rem 0 0;
   color: var(--text-2);
   font-size: 0.95rem;
 }
@@ -1529,6 +1586,7 @@ html.menu-open {
   border-inline-start: var(--hair);
 }
 
+
 /* About */
 .about-mark {
   display: grid;
@@ -1592,7 +1650,7 @@ html.menu-open {
 
   .has-3d #solutions .solution {
     grid-column: auto;
-    min-height: 26vh;
+    min-height: 18vh;
     justify-content: center;
   }
 
@@ -1610,7 +1668,7 @@ html.menu-open {
   }
 
   .has-3d #how .step {
-    min-height: 28vh;
+    min-height: 20vh;
     align-content: center;
   }
 
@@ -1814,7 +1872,7 @@ html.menu-open {
 .site-footer {
   position: relative;
   z-index: 1;
-  padding-block: 3rem max(3rem, env(safe-area-inset-bottom));
+  padding-block: 1.25rem max(1.25rem, env(safe-area-inset-bottom));
   font-size: 0.9rem;
 }
 
@@ -1929,7 +1987,6 @@ html.menu-open {
 /*
  * Merged grid: cards and containers are cells of the background grid. Sharp corners, one
  * thin line in the grid's own colour, no gaps, and the soft light under the pointer.
- * components/site/grid-snap.tsx seats the rows.
  */
 :root {
   --grid: color-mix(in srgb, var(--ink) 6%, var(--bg));
@@ -1984,10 +2041,9 @@ html.menu-open {
 .steps[data-snap],
 .service-list[data-snap],
 .accountability[data-snap],
-.area-switcher ul[data-snap],
 .footer-grid[data-snap] {
   display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 }
 
 [data-snap]>li,
@@ -1997,6 +2053,7 @@ html.menu-open {
 }
 
 @media (min-width: 40rem) {
+
 
   .solution-list[data-snap]>li,
   .steps[data-snap]>li,
@@ -2008,6 +2065,13 @@ html.menu-open {
   .solution-list[data-snap]>li:last-child,
   .area-switcher ul[data-snap]>li:last-child,
   .footer-grid[data-snap]> :first-child {
+  .solution-list[data-snap] > li,
+  .steps[data-snap] > li,
+  .footer-grid[data-snap] > * {
+    grid-column: span 4;
+  }
+  .solution-list[data-snap] > li:last-child,
+  .footer-grid[data-snap] > :first-child {
     grid-column: span 8;
   }
 }
@@ -2015,11 +2079,17 @@ html.menu-open {
 /* Desktop spans are 3, 6 or 12 cells, so every card edge falls on a grid line. */
 @media (min-width: 62rem) {
 
+
   .solution-list[data-snap]>li,
   .service-list[data-snap]>li,
   .accountability[data-snap]>*,
   .area-switcher ul[data-snap]>li,
   .footer-grid[data-snap]>* {
+=======
+  .solution-list[data-snap] > li,
+  .service-list[data-snap] > li,
+  .accountability[data-snap] > *,
+  .footer-grid[data-snap] > * {
     grid-column: span 3;
   }
 
@@ -2031,6 +2101,7 @@ html.menu-open {
   .footer-grid[data-snap]> :first-child {
     grid-column: span 6;
   }
+
 
   .area-switcher ul[data-snap]>li:last-child {
     grid-column: span 12;
@@ -2056,7 +2127,68 @@ html.menu-open {
 
 /* Accordion rows: the question keeps one height, and the answer adds its own below. */
 .accordion .accordion-trigger {
-  min-height: 5rem;
+  min-height: 4.25rem;
+  padding-block: 0.75rem;
+}
+/* The open row is tinted and marked in green on its leading edge. */
+.accordion[data-snap] > .accordion-item[data-state='open'] {
+  background: linear-gradient(var(--brand), var(--brand)) left / 3px 100% no-repeat var(--wash);
+}
+[dir='rtl'] .accordion[data-snap] > .accordion-item[data-state='open'] {
+  background-position: right;
+}
+.accordion[data-snap] .accordion-trigger:hover .accordion-title {
+  color: var(--brand);
+}
+.accordion[data-snap] .accordion-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg));
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    transform 0.35s var(--ease-out),
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+.accordion[data-snap] [data-state='open'] > .accordion-icon {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--bg);
+}
+/* Statuses read as a short table. */
+.accordion-body .status-list {
+  max-width: 40rem;
+  margin-block: 0;
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, var(--bg));
+}
+.accordion-body .status-list li {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, var(--bg));
+}
+.accordion-body .status-list .status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.accordion-body .status-list .status-name {
+  color: var(--ink);
+}
+.accordion-body .status-list .as-of {
+  grid-column: 1 / -1;
+}
+@media (min-width: 40rem) {
+  .accordion-body .status-list .status {
+    grid-template-columns: minmax(0, 1fr) 10rem auto;
+  }
+  .accordion-body .status-list .as-of {
+    grid-column: auto;
+  }
+}
+.accordion-body .status-list + p {
+  margin-top: 1rem;
 }
 
 .service .accordion .accordion-trigger {
@@ -2085,345 +2217,12 @@ html.menu-open {
   padding: 1.2rem var(--inset);
 }
 
-/* Area switcher */
-.area-switcher ul[data-snap] {
-  gap: 0;
-}
-
-.area-switcher ul a {
-  width: 100%;
-  height: 100%;
-  min-height: 56px;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.area-switcher a[aria-current='page'] {
-  background: var(--ink);
-}
-
-.about-mark[data-snap] {
-  background: var(--bg);
-  border-width: 1px;
-}
-
-/* Footer */
-.footer-grid[data-snap] {
-  padding-inline: 0;
-}
-
-.footer-grid[data-snap]>* {
-  padding: 1.5rem var(--inset);
-}
-
-/* Record cards. The line above a card also separates it from the one it covers. */
-.record-stack,
-.record-stack.is-stacking {
-  gap: 0;
-}
-
-.record-stack .record-anchor,
-.record-stack.is-stacking .record-anchor {
-  margin: 0;
-}
-
-.record-stack.is-stacking::after {
-  height: 0;
-}
-
-.record {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-}
-
-[data-snap]>.record {
-  box-shadow: 0 -1px 0 var(--rule);
-}
-
-.stages {
-  flex: 1;
-}
-
-.record-foot {
-  border-radius: 0;
-}
-
-@media (min-width: 62rem) {
-  .stages {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .stages li,
-  .stages li+li {
-    border-inline-start: 0;
-    border-inline-end: 1px solid var(--rule);
-  }
-
-  .stages li:last-child {
-    border-inline-end: 0;
-  }
-
-  .record-foot {
-    grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr);
-  }
-}
-
-/* The same light under the pointer on every kind of card. */
-.accordion-item,
-.area-switcher li {
-  position: relative;
-  isolation: isolate;
-}
-
-@media (hover: hover) {
-
-  .record::after,
-  .accordion-item::after,
-  .area-switcher li::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 0%),
-        color-mix(in srgb, var(--brand) 9%, transparent),
-        transparent 65%);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s var(--ease-out);
-  }
-
-  .record:hover::after,
-  .accordion-item:hover::after,
-  .area-switcher li:hover::after {
-    opacity: 1;
-  }
-}
-
-/* A card eases in where it stands, without leaving its square. */
-.card[data-reveal='waiting'] {
-  translate: none;
-}
-
-/* Beside the 3D scene, the blocks take exactly the left half of the squares. */
-@media (min-width: 62rem) {
-
-  .has-3d #solutions .band-body,
-  .has-3d #how .band-body {
-    max-width: none;
-  }
-
-  .has-3d #solutions [data-snap],
-  .has-3d #how [data-snap] {
-    width: calc(var(--cell) * var(--cols) / 2 + 1px);
-    grid-template-columns: repeat(calc(var(--cols) / 2), var(--cell));
-  }
-
-  .has-3d #how .roles-table[data-snap] {
-    grid-template-columns: none;
-  }
-
-  .has-3d #solutions .solution-list[data-snap]>li,
-  .has-3d #how .steps[data-snap]>li {
-    grid-column: 1 / -1;
-  }
-
-  .has-3d #solutions .solution.is-active {
-    box-shadow: inset 0 0 0 1px var(--brand);
-  }
-}
-
-/* Dark theme. Every colour on the site comes from these variables. */
-:root[data-theme='dark'] {
-  --bg: #0f1216;
-  --wash: #171b21;
-  --brand: #4fc3ad;
-  --brand-dark: #86dccb;
-  --brand-tint: #12312b;
-  --ink: #eef1f4;
-  --text-2: #adb6c1;
-  --line: #2a3139;
-  --ok: #63d49c;
-  --warn: #e8b75c;
-  --unavailable: #a6afbd;
-  --shadow-card: 0 1px 2px #00000066, 0 12px 28px -18px #000000aa;
-  --shadow-lift: 0 2px 4px #00000077, 0 28px 44px -22px #000000cc;
-  color-scheme: dark;
-}
-
-/* The logo is drawn in dark ink, so it is lightened on dark backgrounds. */
-:root[data-theme='dark'] img[src='/cyvorel-logo.svg'] {
-  filter: brightness(0) invert(0.94);
-}
-
-.theme-toggle .icon-sun,
-:root[data-theme='dark'] .theme-toggle .icon-moon {
-  display: none;
-}
-
-:root[data-theme='dark'] .theme-toggle .icon-sun {
-  display: block;
-}
-
-/* Right-to-left: arrows point the way the text reads. */
-[dir='rtl'] .button-arrow,
-[dir='rtl'] .crumbs svg,
-[dir='rtl'] .solution .more svg,
-[dir='rtl'] .record-links svg {
-  scale: -1 1;
-}
-
-/* Urdu is set in Nastaliq, which joins letters and needs taller lines. */
-@font-face {
-  font-family: 'Noto Nastaliq Urdu';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/static/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011,
-    U+FB50-FDFF, U+FE70-FEFF;
-}
-
-@font-face {
-  font-family: 'Noto Nastaliq Urdu';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/static/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011,
-    U+FB50-FDFF, U+FE70-FEFF;
-}
-
-/* The Urdu language name in the menu uses the same face on every page. */
-[lang='ur'] {
-  font-family: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
-}
-
-:root:lang(ur) {
-  --font-body: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
-  --font-strong: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
-}
-
-:root:lang(ur) * {
-  letter-spacing: 0 !important;
-}
-
-:root:lang(ur) body,
-:root:lang(ur) p,
-:root:lang(ur) li,
-:root:lang(ur) dd,
-:root:lang(ur) dt,
-:root:lang(ur) a,
-:root:lang(ur) span {
-  line-height: 2.15;
-}
-
-:root:lang(ur) h1,
-:root:lang(ur) h2,
-:root:lang(ur) h3,
-:root:lang(ur) h4,
-:root:lang(ur) h1 span {
-  line-height: 1.85;
-}
-
-:root:lang(ur) .hero h1 {
-  max-width: 13em;
-  font-size: clamp(1.75rem, 7.5vw, 2.75rem);
-  padding-bottom: 0.2em;
-}
-
-@media (min-width: 62rem) {
-  :root:lang(ur) .hero h1 {
-    font-size: clamp(2rem, min(3.4vw, 6svh), 4.25rem);
-  }
-}
-
-/* The top bar stays one row. On small screens it tightens instead of wrapping. */
-.nav-bar {
-  min-width: 0;
-}
-
-.theme-toggle {
-  align-self: center;
-}
-
-@media (max-width: 29.99rem) {
-  .nav-bar {
-    column-gap: 0;
-    padding-inline-start: 0.25rem;
-  }
-
-  .nav-bar>div:first-child a {
-    min-width: 40px;
-  }
-
-  .nav-bar>div:first-child img {
-    height: 1.6rem;
-  }
-
-  .nav-actions {
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .nav-actions>a:not(.nav-cta) {
-    font-size: 0.8rem;
-    white-space: normal;
-    line-height: 1.25;
-    max-width: 4.5rem;
-  }
-
-  .nav-actions .nav-cta {
-    font-size: 0.8rem;
-    padding-inline: 0.5rem;
-    white-space: normal;
-    line-height: 1.25;
-    max-width: 6.5rem;
-    text-align: center;
-  }
-
-  .theme-toggle,
-  .menu-button {
-    width: 36px;
-    flex: none;
-  }
-}
-
-/* Spanish links are longer, so they sit closer together on smaller desktops. */
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  :root:lang(es) .nav-menu .nav-link {
-    font-size: 0.8rem;
-  }
-
-  :root:lang(es) .nav-list {
-    gap: 0.5rem;
-  }
-
-  :root:lang(es) .nav-actions {
-    gap: 0.5rem;
-  }
-
-  :root:lang(es) .nav-actions a {
-    font-size: 0.8rem;
-  }
-}
-
-.about-mark[data-snap]>img {
-  background: transparent;
-  border: 0;
-}
-
-/* The number being read: a box that inverts what is under it. Placed by scene.ts. */
+/* The number being read: a green box with the number inverted in it. Placed by scene.ts. */
 .digit-marker {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 0;
-  background: #fff;
-  mix-blend-mode: difference;
   pointer-events: none;
   opacity: 0;
   transition:
@@ -2438,14 +2237,14 @@ html.menu-open {
    ============================================================ */
 
 :root {
-  --grid-pad: 32px;
+  --grid-pad: 24px;
   --grid-gutter: 36px;
   --grid-max: 1360px;
 }
 
 @media (max-width: 1199px) {
   :root {
-    --grid-pad: 24px;
+    --grid-pad: 20px;
   }
 }
 
