@@ -631,5 +631,13 @@ const dictionary: Record<string, string> = {
     "بتاریخ",
   "Your next step":
     "آپ کا اگلا قدم",
+  "Get started":
+    "شروع کریں",
+  "Start with Cyvorel":
+    "سائیوورل کے ساتھ شروع کریں",
+  "Requirements review: Harrow Retail":
+    "تقاضوں کا جائزہ: Harrow Retail",
+  "Supplier review: Quillbrook Print":
+    "سپلائر کا جائزہ: Quillbrook Print",
 };
 export default dictionary;

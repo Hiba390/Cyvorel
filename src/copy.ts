@@ -22,7 +22,7 @@ export const ui = {
   signIn: 'Sign in',
   asOf: 'as of',
   todo: 'TODO(owner):',
-  nextStep: 'Your next step',
+  nextStep: 'Get started',
   breadcrumbHome: 'Home',
 };
 
@@ -88,9 +88,7 @@ export const hero = {
   artAlt: 'The Cyvorel mark, a C and a y, drawn with many small file icons.',
 };
 
-export const scene = {
-  badge: 'Prototype artwork',
-};
+export const scene = {};
 
 export const roles = {
   agent: 'Prepared by an agent',
@@ -101,7 +99,6 @@ export const example = {
   title: 'Follow one record to its next check',
   intro:
     'Each area follows one record from collection to a decision, an assigned action and a follow-up date.',
-  ribbon: 'Example data · built',
   ownerLabel: 'Owner',
   dueLabel: 'Due date',
   dateLabel: 'Date',
@@ -125,11 +122,7 @@ export interface ExampleRecord {
   /** One entry for each stage, in order. */
   steps: { title: string; date?: string; owner?: string; due?: string }[];
   open: string[];
-  caption: string;
 }
-
-/** One fictional record for each area. All people, organisations and dates are invented. */
-export const exampleOrg = 'Marlow and Fen Logistics (a fictional organisation)';
 
 export const exampleRecords: ExampleRecord[] = [
   {
@@ -159,13 +152,11 @@ export const exampleRecords: ExampleRecord[] = [
       },
     ],
     open: ['Whether the change was made', 'Whether the complaint has returned'],
-    caption:
-      'This example shows one repeated complaint and its corrective action. Ruben Achterberg owns the next action, which is due on 11 December 2026. The effect of the change remains to be checked.',
   },
   {
     key: 'security',
     tab: 'Security',
-    heading: 'Requirements review: Harrow Retail (a fictional customer)',
+    heading: 'Requirements review: Harrow Retail',
     steps: [
       {
         title: 'Security requirements sent by the customer',
@@ -189,8 +180,6 @@ export const exampleRecords: ExampleRecord[] = [
       },
     ],
     open: ['The result of the access review', 'The answer to send to the customer'],
-    caption:
-      'This example shows one gap found in a customer’s security requirements. Imre Solt owns the next action, which is due on 16 December 2026. The review result and the answer to the customer remain to be checked.',
   },
   {
     key: 'privacy',
@@ -219,13 +208,11 @@ export const exampleRecords: ExampleRecord[] = [
       },
     ],
     open: ['The deletion rule for booking data', 'The decision on using the application'],
-    caption:
-      'This example shows one privacy review before a new application is used. Callum Baird owns the next action, which is due on 9 December 2026. The deletion rule and the final decision remain to be checked.',
   },
   {
     key: 'suppliers',
     tab: 'Suppliers',
-    heading: 'Supplier review: Quillbrook Print (a fictional supplier)',
+    heading: 'Supplier review: Quillbrook Print',
     steps: [
       {
         title: 'Data handling statement from the supplier',
@@ -249,8 +236,6 @@ export const exampleRecords: ExampleRecord[] = [
       },
     ],
     open: ['The backup retention period', 'Whether the exception can close'],
-    caption:
-      'This example shows one supplier review with its exception. Tamsin Roe owns the next action, which is due on 14 December 2026. The backup retention period and the closure of the exception remain to be checked.',
   },
   {
     key: 'ai',
@@ -279,8 +264,6 @@ export const exampleRecords: ExampleRecord[] = [
       },
     ],
     open: ['The written checking step', 'Whether replies are being checked'],
-    caption:
-      'This example shows one AI system in the register with an oversight decision. Owen Marsh owns the next action, which is due on 8 December 2026. The checking step and its use remain to be checked.',
   },
 ];
 
@@ -438,7 +421,7 @@ export const advice = {
 };
 
 export const closing = {
-  title: 'Choose your next step',
+  title: 'Start with Cyvorel',
   text: 'Start with the work that needs attention, and agree who owns it.',
 };
 

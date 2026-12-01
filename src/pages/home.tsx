@@ -4,7 +4,6 @@ import { LAUNCH_MODE } from '../config.ts';
 import fallbackSvg from '../fallback.svg?raw';
 import { mountScene } from '../lib/scene-loader.ts';
 import {
-  Band,
   PrimaryButton,
   primaryAction,
   RoleList,
@@ -53,14 +52,17 @@ export function Home({ builtDate }: { builtDate: string }) {
     <>
       <canvas id="scene" ref={canvas} aria-hidden="true" />
       <main id="main" tabIndex={-1}>
-        <section ref={hero} id="hero" className="hero" aria-labelledby="hero-title" data-scene="hero">
-          <div className="hero-frame">
-            <div className="hero-top">
-              <h1 id="hero-title">
-                {h.title.slice(0, -h.titleAccent.length)}
-                <span>{h.titleAccent}</span>
-              </h1>
-              <div className="hero-art" data-art>
+        <div className="frame">
+          {/* Hero: Row B (6/6: title left, animated art right) + Row B (6/6: subtitles left, buttons lower right with blur) */}
+          <section ref={hero} id="hero" className="hero" aria-labelledby="hero-title" data-scene="hero">
+            <div className="row">
+              <div className="cell cell-6">
+                <h1 id="hero-title" className="cell-middle">
+                  {h.title.slice(0, -h.titleAccent.length)}
+                  <span>{h.titleAccent}</span>
+                </h1>
+              </div>
+              <div className="cell cell-6 cell--visual hero-art" data-art>
                 <div
                   className="fallback-art"
                   role="img"
@@ -68,16 +70,15 @@ export function Home({ builtDate }: { builtDate: string }) {
                   dangerouslySetInnerHTML={{ __html: fallbackSvg }}
                 />
               </div>
-              <p className="scene-badge">{c.scene.badge}</p>
             </div>
-            <div className="hero-bottom">
-              <div className="hero-cell">
+            <div className="row hero-blur">
+              <div className="cell cell-6">
                 <p className="hero-label">{h.category}</p>
                 <p className="hero-support">{h.support}</p>
               </div>
-              <div className="hero-cell hero-actions">
+              <div className="cell cell-6">
                 <p className="hero-label">{c.ui.nextStep}</p>
-                <div>
+                <div className="cell-bottom">
                   <p className="cta-row">
                     <PrimaryButton />{' '}
                     {LAUNCH_MODE === 'explore' ? null : (
@@ -90,57 +91,106 @@ export function Home({ builtDate }: { builtDate: string }) {
                 </div>
               </div>
             </div>
+          </section>
+
+          {/* Example: Row F head (6/6) + Row D (12) */}
+          <section id="example" className="band" aria-labelledby="example-title" data-scene="example">
+            <div className="row row-blur">
+              <div className="cell cell-6">
+                <h2 id="example-title">{c.example.title}</h2>
+              </div>
+              <div className="cell cell-6">
+                <p>{c.example.intro}</p>
+              </div>
+            </div>
+            <div className="row">
+              <div className="cell cell-12 cell--flush">
+                <ProductExample builtDate={builtDate} />
+              </div>
+            </div>
+          </section>
+
+          {/* Solutions: Row F head (6/6) + Row D (12) */}
+          <section id="solutions" className="band" aria-labelledby="solutions-title" data-scene="solutions">
+            <div className="row">
+              <div className="cell cell-6">
+                <h2 id="solutions-title">{c.solutions.title}</h2>
+              </div>
+              <div className="cell cell-6">
+                <p>{c.solutions.intro}</p>
+              </div>
+            </div>
+            <div className="row">
+              <div className="cell cell-12 cell--flush">
+                <SolutionCards level={3} />
+              </div>
+            </div>
+          </section>
+
+          {/* How it works: Row F head (6/6) + Row D (12) + Row F (6/6) */}
+          <section id="how" className="band" aria-labelledby="how-title" data-scene="how">
+            <div className="row">
+              <div className="cell cell-6">
+                <h2 id="how-title">{c.how.title}</h2>
+              </div>
+              <div className="cell cell-6">
+                <p>{c.how.intro}</p>
+                {legend}
+              </div>
+            </div>
+            <div className="row">
+              <div className="cell cell-12 cell--flush">
+                <StepCards />
+              </div>
+            </div>
+            <div className="row">
+              <div className="cell cell-6">
+                <h3 className="sub-title">{c.how.whoTitle}</h3>
+              </div>
+              <div className="cell cell-6 cell--flush">
+                <RoleList />
+              </div>
+            </div>
+          </section>
+
+          {/* Advice & Closing */}
+          <div data-scene="end">
+            <section id="advice" className="band" aria-labelledby="advice-title">
+              <div className="row">
+                <div className="cell cell-6">
+                  <h2 id="advice-title">{c.advice.title}</h2>
+                </div>
+                <div className="cell cell-6">
+                  <p>{c.advice.intro}</p>
+                </div>
+              </div>
+              <div className="row">
+                <div className="cell cell-12 cell--flush">
+                  <ServiceCards level={3} />
+                </div>
+              </div>
+            </section>
+
+            {/* Closing: Row H (6 / 3 / 3) */}
+            <section id="next" className="band closing" aria-labelledby="next-title">
+              <div className="row">
+                <div className="cell cell-6">
+                  <h2 id="next-title">{c.closing.title}</h2>
+                </div>
+                <div className="cell cell-3">
+                  <p>{c.closing.text}</p>
+                </div>
+                <div className="cell cell-3">
+                  <div className="cell-bottom">
+                    <p className="cta-row">
+                      <PrimaryButton />
+                    </p>
+                    <p className="muted">{primaryAction().note}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
-        <Band
-          id="example"
-          scene="example"
-          title={c.example.title}
-          side={<p>{c.example.intro}</p>}
-        >
-          <ProductExample builtDate={builtDate} />
-        </Band>
-        <Band
-          id="solutions"
-          scene="solutions"
-          title={c.solutions.title}
-          side={<p>{c.solutions.intro}</p>}
-        >
-          <SolutionCards level={3} />
-        </Band>
-        <Band
-          id="how"
-          scene="how"
-          title={c.how.title}
-          side={
-            <>
-              <p>{c.how.intro}</p>
-              {legend}
-            </>
-          }
-        >
-          <StepCards />
-          <h3 className="sub-title">{c.how.whoTitle}</h3>
-          <RoleList />
-        </Band>
-        <div data-scene="end">
-          <Band id="advice" title={c.advice.title} side={<p>{c.advice.intro}</p>}>
-            <ServiceCards level={3} />
-          </Band>
-          <Band
-            id="next"
-            className="closing"
-            title={c.closing.title}
-            side={
-              <>
-                <p>{c.closing.text}</p>
-                <p className="cta-row">
-                  <PrimaryButton />
-                </p>
-                <p className="muted">{primaryAction().note}</p>
-              </>
-            }
-          />
         </div>
       </main>
     </>
