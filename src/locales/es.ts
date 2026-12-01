@@ -631,5 +631,13 @@ const dictionary: Record<string, string> = {
     "a fecha de",
   "Your next step":
     "Su siguiente paso",
+  "Get started":
+    "Comenzar",
+  "Start with Cyvorel":
+    "Comience con Cyvorel",
+  "Requirements review: Harrow Retail":
+    "Revisión de requisitos: Harrow Retail",
+  "Supplier review: Quillbrook Print":
+    "Revisión de proveedor: Quillbrook Print",
 };
 export default dictionary;

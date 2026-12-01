@@ -11,10 +11,10 @@
     "dev": "npm run assets && vite",
     "build": "npm run assets && npm run typecheck && npm run check:source && vite build && node scripts/prerender.mjs && npm run check:claims",
     "typecheck": "tsc --noEmit",
-    "check:source": "node scripts/check-claims.mjs --source-only",
-    "check:claims": "node scripts/check-claims.mjs",
-    "check:publish": "node scripts/check-claims.mjs --publish",
-    "test": "node --test scripts/site.test.mjs && npm run build",
+    "check:source": "node --experimental-strip-types scripts/check-claims.mjs --source-only",
+    "check:claims": "node --experimental-strip-types scripts/check-claims.mjs",
+    "check:publish": "node --experimental-strip-types scripts/check-claims.mjs --publish",
+    "test": "node --experimental-strip-types --test scripts/site.test.mjs && npm run build",
     "preview": "vite preview"
   },
   "dependencies": {

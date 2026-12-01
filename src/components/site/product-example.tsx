@@ -22,7 +22,7 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function RecordCard({ record, builtDate }: { record: en.ExampleRecord; builtDate: string }) {
+function RecordCard({ record }: { record: en.ExampleRecord }) {
   const area = c.solutions.items.find((item) => item.key === record.key)!;
   const Icon = areaIcons[record.key];
   const title = `example-${record.key}-title`;
@@ -34,14 +34,10 @@ function RecordCard({ record, builtDate }: { record: en.ExampleRecord; builtDate
           <Icon size={18} aria-hidden="true" />
         </span>
         <h3 id={title}>{record.tab}</h3>
-        <p className="ribbon">
-          {e.ribbon} <Time iso={builtDate} />
-        </p>
       </header>
 
       <div className="record-subject">
         <p className="item-title">{record.heading}</p>
-        <p>{c.exampleOrg}</p>
       </div>
 
       <ol className="stages">
@@ -83,15 +79,11 @@ function RecordCard({ record, builtDate }: { record: en.ExampleRecord; builtDate
             ))}
           </ul>
         </div>
-        <div>
-          <p>{record.caption}</p>
+        <div className="record-links-wrap">
           <p className="record-links">
             <SmartLink href={area.href}>
               {area.link}
               <ArrowUpRight size={16} aria-hidden="true" />
-            </SmartLink>
-            <SmartLink href="/how-it-works/#example-details" aria-label={e.detailsAria}>
-              {e.details}
             </SmartLink>
           </p>
         </div>
@@ -100,7 +92,7 @@ function RecordCard({ record, builtDate }: { record: en.ExampleRecord; builtDate
   );
 }
 
-export function ProductExample({ builtDate }: { builtDate: string }) {
+export function ProductExample(_props?: { builtDate?: string }) {
   const stack = useRef<HTMLDivElement>(null);
 
   // Each card rests a little lower than the one before. A card taller than the screen
@@ -136,7 +128,7 @@ export function ProductExample({ builtDate }: { builtDate: string }) {
       {c.exampleRecords.map((record) => [
         // The anchor stays in place while its card sticks, so links to it stay accurate.
         <span key={`${record.key}-anchor`} id={`example-${record.key}`} className="record-anchor" />,
-        <RecordCard key={record.key} record={record} builtDate={builtDate} />,
+        <RecordCard key={record.key} record={record} />,
       ])}
     </div>
   );
