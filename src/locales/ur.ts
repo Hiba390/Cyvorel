@@ -43,22 +43,26 @@ const dictionary: Record<string, string> = {
     "دستیابی",
   "Virtual chief information security officer":
     "ورچوئل چیف انفارمیشن سکیورٹی آفیسر",
-  "name of the vCISO provider.":
-    "vCISO فراہم کنندہ کا نام۔",
+  "Sample":
+    "نمونہ",
+  "To be added":
+    "بعد میں شامل ہوگا",
+  "Example Advisory Ltd":
+    "Example Advisory Ltd (مثال)",
   "An adviser helps you turn security requirements into a risk assessment and an improvement plan, and helps you report progress to management.":
     "ایک مشیر سکیورٹی تقاضوں کو خطرے کی تشخیص اور بہتری کے منصوبے میں بدلنے، اور انتظامیہ کو پیش رفت سے آگاہ کرنے میں آپ کی مدد کرتا ہے۔",
   "Virtual data protection officer":
     "ورچوئل ڈیٹا پروٹیکشن آفیسر",
-  "name of the vDPO provider.":
-    "vDPO فراہم کنندہ کا نام۔",
+  "Example Privacy Partners":
+    "Example Privacy Partners (مثال)",
   "An adviser helps you review uses of personal data, assess privacy risks and record safeguards. Legal and privacy judgments stay with authorised people.":
     "ایک مشیر ذاتی ڈیٹا کے استعمال کا جائزہ لینے، رازداری کے خطرات جانچنے اور حفاظتی اقدامات درج کرنے میں مدد کرتا ہے۔ قانونی اور رازداری سے متعلق فیصلے مجاز افراد ہی کرتے ہیں۔",
   "Managed Trust Assurance":
     "Managed Trust Assurance",
   "A managed service run by advisers":
     "مشیروں کے زیرِ انتظام ایک خدمت",
-  "name of the Managed Trust Assurance provider.":
-    "Managed Trust Assurance فراہم کنندہ کا نام۔",
+  "Example Assurance Co":
+    "Example Assurance Co (مثال)",
   "Advisers help run agreed review work with your team. The exact scope of this service is still to be confirmed.":
     "مشیر آپ کی ٹیم کے ساتھ طے شدہ جائزے چلانے میں مدد کرتے ہیں۔ اس خدمت کے درست دائرۂ کار کی تصدیق ابھی باقی ہے۔",
   "Certification comes from the certification body. SOC 2 reports come from independent CPA (certified public accountant) firms.":
@@ -71,8 +75,8 @@ const dictionary: Record<string, string> = {
     "اس کام سے آغاز کریں جس پر توجہ درکار ہے، اور طے کریں کہ وہ کس کے ذمے ہے۔",
   "Send your enquiry by email to":
     "اپنا استفسار اس ای میل پر بھیجیں",
-  "add the staffed enquiry email address.":
-    "استفسارات کے لیے وہ ای میل پتہ شامل کریں جس کی نگرانی ہوتی ہو۔",
+  "hello@example.com":
+    "hello@example.com",
   "Follow one record to its next check":
     "ایک ریکارڈ کو اگلی جانچ تک دیکھیں",
   "Each area follows one record from collection to a decision, an assigned action and a follow-up date.":
@@ -225,12 +229,12 @@ const dictionary: Record<string, string> = {
     "کمپنی",
   "More information":
     "مزید معلومات",
-  "registered company name.":
-    "کمپنی کا رجسٹرڈ نام۔",
-  "registered address.":
-    "رجسٹرڈ پتہ۔",
-  "company registration details.":
-    "کمپنی کی رجسٹریشن کی تفصیلات۔",
+  "Example Company Ltd":
+    "Example Company Ltd (مثال)",
+  "1 Example Street, Example Town":
+    "1 مثالی گلی، نمونہ شہر",
+  "Registration no. 00000000":
+    "رجسٹریشن نمبر 00000000",
   "About":
     "تعارف",
   "Contact":
@@ -423,8 +427,8 @@ const dictionary: Record<string, string> = {
     "ریکارڈ جمع ہونے سے پہلے ہر رسائی کی اجازت آپ کی ٹیم کا ایک فرد دیتا ہے۔",
   "Named systems":
     "نامزد سسٹمز",
-  "list each supported export and system connection once it is confirmed.":
-    "تصدیق ہونے پر ہر معاون ایکسپورٹ اور سسٹم کنکشن درج کریں۔",
+  "Supported exports and system connections will be listed here.":
+    "معاون ایکسپورٹس اور سسٹم کنکشنز یہاں درج ہوں گے۔",
   "Your team provides records or sets up the agreed source.":
     "آپ کی ٹیم ریکارڈ فراہم کرتی ہے یا طے شدہ ذریعہ ترتیب دیتی ہے۔",
   "A named person on your team checks what arrived.":
@@ -461,12 +465,12 @@ const dictionary: Record<string, string> = {
     "Cyvorel اور AvaronX",
   "Cyvorel is part of the AvaronX ecosystem. You do not need to know AvaronX to use this site or to ask about Cyvorel.":
     "Cyvorel، AvaronX کے نظام کا حصہ ہے۔ یہ سائٹ استعمال کرنے یا Cyvorel کے بارے میں پوچھنے کے لیے AvaronX سے واقفیت ضروری نہیں۔",
-  "describe the relationship between Cyvorel and AvaronX, including which organisation contracts with customers.":
-    "Cyvorel اور AvaronX کا تعلق بیان کریں، بشمول یہ کہ گاہکوں سے معاہدہ کون سا ادارہ کرتا ہے۔",
+  "The relationship between Cyvorel and AvaronX, including which organisation contracts with customers, will be described here.":
+    "Cyvorel اور AvaronX کا تعلق، بشمول یہ کہ کون سا ادارہ صارفین سے معاہدہ کرتا ہے، یہاں بیان ہوگا۔",
   "Services that use Cyvorel":
     "Cyvorel استعمال کرنے والی خدمات",
-  "confirm which services use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance.":
-    "تصدیق کریں کہ کون سی خدمات Cyvorel استعمال کرتی ہیں، مثلاً vCISO، vDPO اور Managed Trust Assurance۔",
+  "The services that use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance, will be listed here.":
+    "Cyvorel استعمال کرنے والی خدمات، مثلاً vCISO، vDPO اور Managed Trust Assurance، یہاں درج ہوں گی۔",
   "Contact us":
     "ہم سے رابطہ کریں",
   "Ask a question about Cyvorel.":
@@ -479,28 +483,28 @@ const dictionary: Record<string, string> = {
     "اس ویب سائٹ کے صفحات اپنے فونٹس، اسکرپٹس اور اسٹائلز اسی پتے سے لیتے ہیں جہاں صفحہ موجود ہے۔",
   "The Cyvorel platform":
     "Cyvorel پلیٹ فارم",
-  "add confirmed facts about hosting, access control, data protection and how to report a security problem.":
-    "ہوسٹنگ، رسائی کے کنٹرول، ڈیٹا کے تحفظ اور سکیورٹی مسئلہ رپورٹ کرنے کے بارے میں تصدیق شدہ حقائق شامل کریں۔",
+  "Facts about hosting, access control, data protection and how to report a security problem will appear here.":
+    "ہوسٹنگ، رسائی کے کنٹرول، ڈیٹا کے تحفظ اور سکیورٹی مسئلے کی اطلاع دینے کا طریقہ یہاں درج ہوگا۔",
   "Ask a security question.":
     "سکیورٹی سے متعلق سوال پوچھیں۔",
   "This page lists only confirmed facts about how Cyvorel itself handles personal data.":
     "اس صفحے پر صرف تصدیق شدہ حقائق درج ہیں کہ خود Cyvorel ذاتی ڈیٹا کیسے استعمال کرتا ہے۔",
   "The code of this website sets no cookies and includes no analytics scripts. Fonts are served from this website, so reading it sends no request to a font service run by another company.":
     "اس ویب سائٹ کا کوڈ کوئی کوکی نہیں لگاتا اور اس میں تجزیاتی اسکرپٹس شامل نہیں۔ فونٹس اسی ویب سائٹ سے آتے ہیں، اس لیے اسے پڑھنے سے کسی دوسری کمپنی کی فونٹ سروس کو کوئی درخواست نہیں جاتی۔",
-  "confirm what the hosting provider logs and for how long.":
-    "تصدیق کریں کہ ہوسٹنگ فراہم کنندہ کیا لاگ کرتا ہے اور کتنی مدت کے لیے۔",
+  "What the hosting provider logs, and for how long, will be stated here.":
+    "ہوسٹنگ فراہم کنندہ کیا ریکارڈ کرتا ہے اور کتنی مدت کے لیے، یہاں بتایا جائے گا۔",
   "Privacy notice":
     "رازداری کا نوٹس",
-  "add the approved privacy notice, the data controller and a contact for privacy requests.":
-    "منظور شدہ رازداری نوٹس، ڈیٹا کنٹرولر اور رازداری کی درخواستوں کے لیے رابطہ شامل کریں۔",
+  "The privacy notice, the data controller and a contact for privacy requests will appear here.":
+    "رازداری کا نوٹس، ڈیٹا کنٹرولر اور رازداری کی درخواستوں کے لیے رابطہ یہاں درج ہوگا۔",
   "Ask a privacy question.":
     "رازداری سے متعلق سوال پوچھیں۔",
   "The terms for Cyvorel will appear on this page once they are approved.":
     "منظوری کے بعد Cyvorel کی شرائط اس صفحے پر دی جائیں گی۔",
   "Terms of use":
     "استعمال کی شرائط",
-  "add the approved terms.":
-    "منظور شدہ شرائط شامل کریں۔",
+  "The approved terms will appear here.":
+    "منظور شدہ شرائط یہاں درج ہوں گی۔",
   "Ask a question about terms.":
     "شرائط کے بارے میں سوال پوچھیں۔",
   "Send questions about Cyvorel to the enquiry team.":
@@ -513,14 +517,14 @@ const dictionary: Record<string, string> = {
     "ہمیں بتائیں کہ کس کام پر توجہ درکار ہے، ایک شخص آپ کو جواب دے گا۔",
   "Who will respond":
     "جواب کون دے گا",
-  "name the team or role that answers enquiries and the expected reply time.":
-    "استفسارات کا جواب دینے والی ٹیم یا عہدہ اور متوقع وقت بتائیں۔",
+  "The team that answers enquiries and the expected reply time will be named here.":
+    "استفسارات کا جواب دینے والی ٹیم اور جواب کا متوقع وقت یہاں بتایا جائے گا۔",
   "Where enquiries are handled":
     "استفسارات کہاں دیکھے جاتے ہیں",
   "Cyvorel is part of the AvaronX ecosystem.":
     "Cyvorel، AvaronX کے نظام کا حصہ ہے۔",
-  "confirm where AvaronX handles enquiries and how enquiry data is used.":
-    "تصدیق کریں کہ AvaronX استفسارات کہاں دیکھتا ہے اور ان کا ڈیٹا کیسے استعمال ہوتا ہے۔",
+  "Where AvaronX handles enquiries, and how enquiry data is used, will be stated here.":
+    "AvaronX استفسارات کہاں سنبھالتا ہے اور ان کا ڈیٹا کیسے استعمال ہوتا ہے، یہاں بتایا جائے گا۔",
   "What to include":
     "کیا لکھیں",
   "Give your name and your organisation.":
@@ -535,16 +539,16 @@ const dictionary: Record<string, string> = {
     "جانیں کہ کون رجسٹر ہو سکتا ہے اور اس کے بعد کیا ہوتا ہے۔",
   "Who can sign up":
     "کون رجسٹر ہو سکتا ہے",
-  "state who can sign up.":
-    "بتائیں کہ کون رجسٹر ہو سکتا ہے۔",
+  "Who can sign up will be stated here.":
+    "کون سائن اپ کر سکتا ہے، یہاں بتایا جائے گا۔",
   "Price and trial terms":
     "قیمت اور آزمائش کی شرائط",
-  "state the price and any trial terms.":
-    "قیمت اور آزمائش کی شرائط بتائیں۔",
+  "The price and any trial terms will be stated here.":
+    "قیمت اور آزمائشی شرائط یہاں بتائی جائیں گی۔",
   "What happens after setup":
     "ترتیب کے بعد کیا ہوتا ہے",
-  "describe the first steps after setup and add the sign-up form.":
-    "ترتیب کے بعد کے ابتدائی مراحل بیان کریں اور رجسٹریشن فارم شامل کریں۔",
+  "The first steps after setup and the sign-up form will appear here.":
+    "ترتیب کے بعد کے ابتدائی مراحل اور سائن اپ فارم یہاں ظاہر ہوں گے۔",
   "Ask a question before you start.":
     "شروع کرنے سے پہلے سوال پوچھیں۔",
   "Sign in":
@@ -553,8 +557,8 @@ const dictionary: Record<string, string> = {
     "موجودہ صارفین کا سائن اِن ابھی اس ویب سائٹ سے منسلک نہیں ہے۔",
   "For the site owner":
     "سائٹ کے مالک کے لیے",
-  "set the product sign-in address in the site configuration.":
-    "سائٹ کی ترتیبات میں پروڈکٹ کا سائن اِن پتہ درج کریں۔",
+  "Sign-in will be available here once the product address is set.":
+    "پروڈکٹ کا پتہ مقرر ہونے پر سائن ان یہاں دستیاب ہوگا۔",
   "Ask for help with your account.":
     "اپنے اکاؤنٹ کے لیے مدد طلب کریں۔",
   "Prepared by an agent":
@@ -609,6 +613,8 @@ const dictionary: Record<string, string> = {
     "اصل مواد پر جائیں",
   "Back to Solutions":
     "حل کے صفحے پر واپس",
+  "Back to top":
+    "اوپر واپس جائیں",
   "Cyvorel home":
     "Cyvorel ہوم",
   "Main":
@@ -639,5 +645,71 @@ const dictionary: Record<string, string> = {
     "تقاضوں کا جائزہ: Harrow Retail",
   "Supplier review: Quillbrook Print":
     "سپلائر کا جائزہ: Quillbrook Print",
+  "Cyvorel workspace":
+    "Cyvorel ورک اسپیس",
+  "Invented example data":
+    "فرضی مثالی ڈیٹا",
+  "Status":
+    "حالت",
+  "Open":
+    "کھلا",
+  "Trust work is scattered":
+    "اعتماد کا کام بکھرا ہوا ہے",
+  "Organisations manage quality, security, privacy, suppliers and AI governance across different records, teams and processes.":
+    "ادارے معیار، سکیورٹی، رازداری، سپلائرز اور AI گورننس کو الگ الگ ریکارڈز، ٹیموں اور طریقۂ کار میں سنبھالتے ہیں۔",
+  "Cyvorel brings the work together":
+    "Cyvorel کام کو یکجا کرتا ہے",
+  "The scattered records connect into one organised workspace where teams can manage their work.":
+    "بکھرے ہوئے ریکارڈ ایک منظم ورک اسپیس میں جڑ جاتے ہیں جہاں ٹیمیں اپنا کام سنبھال سکتی ہیں۔",
+  "Evidence becomes a meaningful review":
+    "شواہد ایک بامعنی جائزہ بنتے ہیں",
+  "A record is collected, reviewed and connected to a finding or decision.":
+    "ایک ریکارڈ جمع کیا جاتا ہے، اس کا جائزہ لیا جاتا ہے اور اسے کسی نتیجے یا فیصلے سے جوڑا جاتا ہے۔",
+  "AI helps. People decide.":
+    "AI مدد کرتا ہے۔ فیصلہ لوگ کرتے ہیں۔",
+  "AI agents gather evidence, draft reviews and follow up on actions. People review and make decisions.":
+    "AI ایجنٹ شواہد جمع کرتے، جائزوں کے مسودے بناتے اور کاموں کی پیروی کرتے ہیں۔ لوگ جائزہ لیتے اور فیصلے کرتے ہیں۔",
+  "Everyone knows the next step":
+    "اگلا قدم سب کو معلوم ہے",
+  "The finding has an owner, an action and a next check, so the work is clearer and more accountable.":
+    "ہر نتیجے کا ایک ذمہ دار، ایک کام اور اگلی جانچ ہوتی ہے، اس لیے کام زیادہ واضح اور جوابدہ ہوتا ہے۔",
+  "One approach across different work areas":
+    "مختلف شعبوں کے لیے ایک ہی طریقہ",
+  "The same approach supports quality, security, privacy, suppliers and AI governance.":
+    "یہی طریقہ معیار، سکیورٹی، رازداری، سپلائرز اور AI گورننس میں مدد دیتا ہے۔",
+  "Get expert help when needed":
+    "ضرورت پر ماہرین کی مدد لیں",
+  "vCISO, vDPO and Managed Trust Assurance are advisory services alongside the platform.":
+    "vCISO، vDPO اور Managed Trust Assurance پلیٹ فارم کے ساتھ مشاورتی خدمات ہیں۔",
+  "Start managing trust with clarity":
+    "وضاحت کے ساتھ اعتماد کا انتظام شروع کریں",
+  "Introduction":
+    "تعارف",
+  "Skip":
+    "چھوڑیں",
+  "Pause":
+    "روکیں",
+  "Resume":
+    "جاری رکھیں",
+  "AI agent":
+    "AI ایجنٹ",
+  "Adviser":
+    "مشیر",
+  "Where is the latest supplier review? And who owns it?":
+    "سپلائر کا تازہ ترین جائزہ کہاں ہے؟ اور اس کا ذمہ دار کون ہے؟",
+  "Now our records meet in one place.":
+    "اب ہمارے ریکارڈ ایک ہی جگہ اکٹھے ہوتے ہیں۔",
+  "I drafted the review. One gap: no record shows the last access check.":
+    "میں نے جائزے کا مسودہ بنا دیا ہے۔ ایک کمی ہے: رسائی کی آخری جانچ کا کوئی ریکارڈ نہیں۔",
+  "I have read the draft. I decide: add the gap to the plan.":
+    "میں نے مسودہ پڑھ لیا ہے۔ میرا فیصلہ ہے کہ اس کمی کو منصوبے میں شامل کیا جائے۔",
+  "It has an owner and a due date, and we know what to check next.":
+    "اس کا ایک ذمہ دار اور آخری تاریخ ہے، اور ہمیں معلوم ہے کہ آگے کیا جانچنا ہے۔",
+  "The same steps help with quality, privacy, suppliers and AI governance too.":
+    "یہی مراحل معیار، رازداری، سپلائرز اور AI گورننس میں بھی مدد دیتے ہیں۔",
+  "If you want a hand, we can work through it with you.":
+    "اگر آپ مدد چاہیں تو ہم آپ کے ساتھ مل کر اس پر کام کر سکتے ہیں۔",
+  "Now we know what needs attention, and who takes it forward.":
+    "اب ہمیں معلوم ہے کہ کس چیز پر توجہ درکار ہے اور اسے آگے کون بڑھائے گا۔",
 };
 export default dictionary;

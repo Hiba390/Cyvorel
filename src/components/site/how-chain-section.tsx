@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { c } from '../../i18n.ts';
+import { RoleFiles } from './role-files.tsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,10 +39,10 @@ const copy = {
   whoIntro:
     'You can use Cyvorel on your own, bring your own adviser, or contract an adviser service where one is offered. The independent auditor is always separate.',
   who: [
-    ['Cyvorel software and its AI agents', 'Organise records, gather and map evidence, draft reports and follow up on actions. They dont approve their own work.'],
-    ['Your team', 'Confirms scope, authorises access, reviews evidence and approves outcomes. An internal reviewer isnt an external auditor.'],
+    ['Cyvorel software and its AI agents', 'Organise records, gather and map evidence, draft reports and follow up on actions. They don’t approve their own work.'],
+    ['Your team', 'Confirms scope, authorises access, reviews evidence and approves outcomes. An internal reviewer isn’t an external auditor.'],
     ['A vCISO or vDPO adviser', 'A virtual chief information security officer or data protection officer: a person, not software. They help plan and run agreed work.'],
-    ['Independent auditors and certification bodies', 'Run their own engagements. Access a customer shares doesnt mean they accept the evidence.'],
+    ['Independent auditors and certification bodies', 'Run their own engagements. Access a customer shares doesn’t mean they accept the evidence.'],
   ] as [string, string][],
 };
 
@@ -262,10 +263,6 @@ function Paper({ doc, lead, i, fs }: { doc: Doc; lead: Actor; i: number; fs: num
         <span>Review cycle record</span>
       </div>
       <div className="hc-doc-body">
-        <span className={`hc-stamp hc-stamp-${lead}`}>
-          <Node kind={lead} />
-          {lead === 'agent' ? 'AI AGENT' : 'PERSON'}
-        </span>
         <h4>{doc.heading}</h4>
         <dl className="hc-meta">
           {doc.meta.map(([k, v]) => (
@@ -291,6 +288,9 @@ function Paper({ doc, lead, i, fs }: { doc: Doc; lead: Actor; i: number; fs: num
           </tbody>
         </table>
         <p className="hc-decision">{doc.decision}</p>
+        <span className="hc-stamp" role="img" aria-label={lead === 'agent' ? 'AI AGENT' : 'PERSON'}>
+          <Node kind={lead} />
+        </span>
       </div>
       <div className="hc-doc-foot">
         <span>{copy.example}</span>
@@ -418,10 +418,6 @@ export function HowChainSection() {
         <h2 id="how-title">{c.how.title}</h2>
         <div>
           <p>{copy.intro}</p>
-          <ul className="hc-legend" aria-label={copy.legendLabel}>
-            <li><Node kind="agent" />{copy.legendAgent}</li>
-            <li><Node kind="person" />{copy.legendPerson}</li>
-          </ul>
         </div>
       </header>
 
@@ -444,6 +440,10 @@ export function HowChainSection() {
               </li>
             ))}
           </ol>
+          <ul className="hc-legend" aria-label={copy.legendLabel}>
+            <li><Node kind="agent" />{copy.legendAgent}</li>
+            <li><Node kind="person" />{copy.legendPerson}</li>
+          </ul>
         </div>
 
         <div className="hc-scene" ref={sceneRef} aria-hidden="true">
@@ -486,20 +486,7 @@ export function HowChainSection() {
         </div>
       </div>
 
-      <div className="hc-who row-blur">
-        <div>
-          <h3>{copy.whoTitle}</h3>
-          <p>{copy.whoIntro}</p>
-        </div>
-        <dl>
-          {copy.who.map(([n, t]) => (
-            <div key={n}>
-              <dt>{n}</dt>
-              <dd>{t}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <RoleFiles title={copy.whoTitle} intro={copy.whoIntro} roles={copy.who} />
     </section>
   );
 }
@@ -521,11 +508,12 @@ const css = `
 .hc .node-person{background:var(--hc-brand) linear-gradient(45deg,transparent 42%,var(--hc-bg) 42% 58%,transparent 58%)}
 
 .hc-head{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;padding:clamp(1.25rem,4vw,3rem);border-bottom:1px dotted var(--hc-line)}
-.hc-legend{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.4rem;font-size:.9rem}
-.hc-legend li{display:flex;gap:.65rem;align-items:center}
+.hc-legend{list-style:none;margin:1.25rem 0 0;padding:1.1rem .75rem 0;display:grid;gap:.8rem;width:100%;border-top:1px dotted var(--hc-line);font-size:1rem;line-height:1.4}
+.hc-legend li{display:flex;gap:.9rem;align-items:center}
+.hc-legend .node{width:2rem;height:2rem;border-width:.18rem}
 
 .hc-stage{position:relative;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(17rem,32%) minmax(0,1fr);border-bottom:1px dotted var(--hc-line);background:var(--hc-bg)}
-.hc-text{padding:clamp(1rem,3vw,2rem);display:flex;align-items:center;border-right:1px dotted var(--hc-line);position:relative;z-index:3;background:var(--hc-bg)}
+.hc-text{padding:clamp(1rem,3vw,2rem);display:flex;flex-direction:column;justify-content:center;align-items:center;border-right:1px dotted var(--hc-line);position:relative;z-index:3;background:var(--hc-bg)}
 .hc-steps{list-style:none;margin:0;padding:0;display:grid;gap:.9rem;width:100%}
 .hc-step{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.8rem;opacity:.55;padding:.55rem .75rem;transition:opacity .3s,background-color .3s,color .3s}
 .hc-step.is-active{opacity:1;background:var(--hc-brand);color:#ffffff}
@@ -560,9 +548,11 @@ const css = `
 .hc-doc-head{height:2.6em}
 .hc-doc-head b{font-size:1.15em;letter-spacing:.01em}
 .hc-doc-foot{height:2.3em;font-size:.72em}
-.hc-doc-body{position:relative;flex:1;min-height:0;padding:1.1em 1.4em .8em;overflow:hidden}
-.hc-stamp{position:absolute;top:.8em;right:1em;display:inline-flex;align-items:center;gap:.35em;padding:.2em .55em;font-size:.72em;font-weight:700;letter-spacing:.06em;border:1.5px solid #0a4c41;color:#0a4c41;background:rgba(220,239,234,.75);transform:rotate(-4deg);pointer-events:none}
-.hc-stamp-person{border-color:#0a4d42;color:#0a4d42;background:rgba(255,255,255,.9)}
+.hc-doc-body{display:flex;flex-direction:column;position:relative;flex:1;min-height:0;padding:1.1em 1.4em .8em;overflow:hidden}
+.hc-doc-body>*{flex:none}
+/* The symbol alone, centred in the space left above the footer. */
+.hc-doc-body>.hc-stamp{flex:1;min-height:0;display:grid;place-items:center;pointer-events:none}
+.hc-stamp .node{width:4.5em;height:4.5em;border-width:.35em}
 .hc-doc h4{margin:0 0 .5em;font-size:1.5em;line-height:1.15;color:#0a4c41;font-weight:700}
 .hc-meta{display:grid;grid-template-columns:1fr 1fr;gap:.15em 1.2em;margin:0 0 .8em;padding-bottom:.7em;border-bottom:1px solid #cfdad7;font-size:.78em}
 .hc-meta div{display:flex;gap:.5em}
@@ -577,7 +567,7 @@ const css = `
 .hc-doc .hc-decision{margin:0;padding:.55em .8em;border-left:.3em solid #0a4c41;background:#eef6f4;font-size:.82em;font-weight:600;max-width:none}
 
 @media (max-width:800px){
-  .hc-head,.hc-who{grid-template-columns:1fr}
+  .hc-head{grid-template-columns:1fr}
   .hc-stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .hc-scene{order:-1}
   .hc-text{border-right:0;border-top:1px dotted var(--hc-line);padding:.75rem 1rem}
@@ -586,14 +576,22 @@ const css = `
   .hc-more dl{font-size:.82rem}
   .hc-more p{font-size:.9rem;margin:.2rem 0 .4rem}
   .hc-doc .hc-para{display:none}
+  .hc-legend{margin-top:.6rem;padding:.6rem 0 0;gap:.45rem;font-size:.85rem}
+  .hc-legend .node{width:1.5rem;height:1.5rem}
 }
 
-.hc-who{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;padding:clamp(1.25rem,4vw,3rem)}
-.hc-who dl{margin:0}
-.hc-who dl>div{padding:1.1rem 0;border-top:1px solid var(--hc-line)}
-.hc-who dl>div:first-child{border-top:0;padding-top:0}
-.hc-who dt{font-weight:700}
-.hc-who dd{margin:.2rem 0 0;color:var(--hc-mute)}
+/* Side by side, the steps stay clear of the menu bar above. */
+@media (min-width:801px){
+  .hc-text{padding-top:var(--nav-height,4rem)}
+}
+
+@media (max-height:700px) and (min-width:801px){
+  .hc-text{padding-bottom:.5rem}
+  .hc-steps{gap:.2rem}
+  .hc-step{padding-block:.3rem}
+  .hc-legend{margin-top:.5rem;padding-top:.6rem;gap:.4rem;font-size:.9rem}
+  .hc-legend .node{width:1.6rem;height:1.6rem}
+}
 
 @media (prefers-reduced-motion:reduce){
   .hc-stage{height:auto;min-height:90vh}
@@ -626,6 +624,4 @@ const css = `
 :root[data-theme='dark'] .hc-doc td.flag{color:#e8b75c}
 :root[data-theme='dark'] .hc-doc .hc-decision{background:#12312b;border-left-color:#4fc3ad}
 :root[data-theme='dark'] .hc-dither{filter:invert(0.9) hue-rotate(180deg) brightness(0.65);opacity:0.45}
-:root[data-theme='dark'] .hc-stamp-person{background:rgba(23,27,33,.9);color:#86dccb;border-color:#4fc3ad}
-:root[data-theme='dark'] .hc-stamp-agent{background:rgba(18,49,43,.85);color:#86dccb;border-color:#4fc3ad}
 `;

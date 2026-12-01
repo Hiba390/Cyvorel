@@ -1,21 +1,15 @@
-import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 import { c } from '../../i18n.ts';
 import { SIGN_IN_URL } from '../../config.ts';
-import HalftoneWordmarkFooter from '../ui/halftone-wordmark-footer.tsx';
+import { FooterWordmark } from './footer-wordmark.tsx';
+import { Placeholder } from './parts.tsx';
+import { SmartLink } from './smart-link.tsx';
+import { FlipText } from '../ui/flip-links.tsx';
 
 export function Footer() {
   const f = c.footer;
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const sync = () => setDark(root.dataset.theme === 'dark');
-    sync();
-    const mo = new MutationObserver(sync);
-    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => mo.disconnect();
-  }, []);
-
+  const lenis = useLenis();
   const columns = [
     {
       title: c.pages['/solutions/'].heading,
@@ -23,35 +17,51 @@ export function Footer() {
     },
     {
       title: f.linksTitle,
-      links: [
-        ...f.links.map((link) => ({ label: link.label, href: link.href })),
-        { label: c.ui.signIn, href: SIGN_IN_URL },
-      ],
-    },
-    {
-      title: f.companyTitle,
-      links: [
-        { label: f.legalName, href: '/about/' },
-        { label: f.address, href: '/about/' },
-        { label: f.registration, href: '/about/' },
-      ],
+      links: [...f.links, { label: c.ui.signIn, href: SIGN_IN_URL }],
     },
   ];
   return (
-    <HalftoneWordmarkFooter
-      wordmark={c.brand.name.toLowerCase()}
-      label={c.brand.name}
-      meta={f.companyTitle}
-      columns={columns}
-      palette={
-        dark
-          ? { background: '#0f1216', ink: '#eef1f4', warm: '#4fc3ad' }
-          : { background: '#ffffff', ink: '#15181d', warm: '#0a4c41' }
-      }
-      crop={-0.18}
-      fontFamily="'Noto Sans Mende Kikakui', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
-      monoFamily="var(--font-body)"
-      height="clamp(460px, 56vw, 640px)"
-    />
+    <footer className="site-footer">
+      <div className="footer-frame">
+        <div className="footer-columns">
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h2>{column.title}</h2>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <SmartLink href={link.href}>{link.label}</SmartLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div>
+            <h2>{f.companyTitle}</h2>
+            <ul>
+              {[f.legalName, f.address, f.registration].map((text) => (
+                <li key={text}>
+                  <Placeholder text={text} sample />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <SmartLink href="/" className="footer-logo" aria-label={c.ui.home}>
+          <FooterWordmark word={c.brand.name} />
+        </SmartLink>
+        {/* Its own row, so it never sits over the logo. */}
+        <div className="footer-end">
+          <button
+            type="button"
+            className="to-top"
+            onClick={() => (lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: 'smooth' }))}
+          >
+            <FlipText text={c.ui.backToTop} />
+            <ArrowUp size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </footer>
   );
 }

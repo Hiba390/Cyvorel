@@ -21,9 +21,11 @@ export const ui = {
   darkTheme: 'Dark theme',
   signIn: 'Sign in',
   asOf: 'as of',
-  todo: 'TODO(owner):',
+  sample: 'Sample',
+  pending: 'To be added',
   nextStep: 'Get started',
   breadcrumbHome: 'Home',
+  backToTop: 'Back to top',
   backToSolutions: 'Back to Solutions',
 };
 
@@ -90,6 +92,70 @@ export const hero = {
 };
 
 export const scene = {};
+
+/** The story that opens the home page. */
+export const story = {
+  workspace: 'Cyvorel workspace',
+  invented: 'Invented example data',
+  statusLabel: 'Status',
+  open: 'Open',
+  label: 'Introduction',
+  skip: 'Skip',
+  pause: 'Pause',
+  resume: 'Resume',
+  /** Who speaks in the story. */
+  cast: { team: 'Your team', agent: 'AI agent', adviser: 'Adviser' },
+  chapters: [
+    {
+      title: 'Trust work is scattered',
+      body: 'Organisations manage quality, security, privacy, suppliers and AI governance across different records, teams and processes.',
+      speaker: 'team',
+      line: 'Where is the latest supplier review? And who owns it?',
+    },
+    {
+      title: 'Cyvorel brings the work together',
+      body: 'The scattered records connect into one organised workspace where teams can manage their work.',
+      speaker: 'team',
+      line: 'Now our records meet in one place.',
+    },
+    {
+      title: 'Evidence becomes a meaningful review',
+      body: 'A record is collected, reviewed and connected to a finding or decision.',
+      speaker: 'agent',
+      line: 'I drafted the review. One gap: no record shows the last access check.',
+    },
+    {
+      title: 'AI helps. People decide.',
+      body: 'AI agents gather evidence, draft reviews and follow up on actions. People review and make decisions.',
+      speaker: 'team',
+      line: 'I have read the draft. I decide: add the gap to the plan.',
+    },
+    {
+      title: 'Everyone knows the next step',
+      body: 'The finding has an owner, an action and a next check, so the work is clearer and more accountable.',
+      speaker: 'team',
+      line: 'It has an owner and a due date, and we know what to check next.',
+    },
+    {
+      title: 'One approach across different work areas',
+      body: 'The same approach supports quality, security, privacy, suppliers and AI governance.',
+      speaker: 'agent',
+      line: 'The same steps help with quality, privacy, suppliers and AI governance too.',
+    },
+    {
+      title: 'Get expert help when needed',
+      body: 'vCISO, vDPO and Managed Trust Assurance are advisory services alongside the platform.',
+      speaker: 'adviser',
+      line: 'If you want a hand, we can work through it with you.',
+    },
+    {
+      title: 'Start managing trust with clarity',
+      body: 'Start with the work that needs attention, and agree who owns it.',
+      speaker: 'team',
+      line: 'Now we know what needs attention, and who takes it forward.',
+    },
+  ],
+};
 
 export const roles = {
   agent: 'Prepared by an agent',
@@ -395,7 +461,7 @@ export const advice = {
     {
       title: 'vCISO',
       expanded: 'Virtual chief information security officer',
-      provider: 'name of the vCISO provider.',
+      provider: 'Example Advisory Ltd',
       includes:
         'An adviser helps you turn security requirements into a risk assessment and an improvement plan, and helps you report progress to management.',
       status: 'vciso' as const,
@@ -403,7 +469,7 @@ export const advice = {
     {
       title: 'vDPO',
       expanded: 'Virtual data protection officer',
-      provider: 'name of the vDPO provider.',
+      provider: 'Example Privacy Partners',
       includes:
         'An adviser helps you review uses of personal data, assess privacy risks and record safeguards. Legal and privacy judgments stay with authorised people.',
       status: 'vdpo' as const,
@@ -411,7 +477,7 @@ export const advice = {
     {
       title: 'Managed Trust Assurance',
       expanded: 'A managed service run by advisers',
-      provider: 'name of the Managed Trust Assurance provider.',
+      provider: 'Example Assurance Co',
       includes:
         'Advisers help run agreed review work with your team. The exact scope of this service is still to be confirmed.',
       status: 'managedTrust' as const,
@@ -429,9 +495,9 @@ export const closing = {
 export const footer = {
   companyTitle: 'Company',
   linksTitle: 'More information',
-  legalName: 'registered company name.',
-  address: 'registered address.',
-  registration: 'company registration details.',
+  legalName: 'Example Company Ltd',
+  address: '1 Example Street, Example Town',
+  registration: 'Registration no. 00000000',
   links: [
     { label: 'About', href: '/about/' },
     { label: 'Contact', href: '/contact/' },
@@ -591,7 +657,7 @@ export const pages: Record<string, PageCopy> = {
       },
       {
         heading: 'Named systems',
-        todo: ['list each supported export and system connection once it is confirmed.'],
+        todo: ['Supported exports and system connections will be listed here.'],
       },
     ],
     accountability: {
@@ -645,11 +711,11 @@ export const pages: Record<string, PageCopy> = {
         paragraphs: [
           'Cyvorel is part of the AvaronX ecosystem. You do not need to know AvaronX to use this site or to ask about Cyvorel.',
         ],
-        todo: ['describe the relationship between Cyvorel and AvaronX, including which organisation contracts with customers.'],
+        todo: ['The relationship between Cyvorel and AvaronX, including which organisation contracts with customers, will be described here.'],
       },
       {
         heading: 'Services that use Cyvorel',
-        todo: ['confirm which services use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance.'],
+        todo: ['The services that use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance, will be listed here.'],
       },
     ],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask a question about Cyvorel.' },
@@ -666,7 +732,7 @@ export const pages: Record<string, PageCopy> = {
       },
       {
         heading: 'The Cyvorel platform',
-        todo: ['add confirmed facts about hosting, access control, data protection and how to report a security problem.'],
+        todo: ['Facts about hosting, access control, data protection and how to report a security problem will appear here.'],
       },
     ],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask a security question.' },
@@ -680,11 +746,11 @@ export const pages: Record<string, PageCopy> = {
         paragraphs: [
           'The code of this website sets no cookies and includes no analytics scripts. Fonts are served from this website, so reading it sends no request to a font service run by another company.',
         ],
-        todo: ['confirm what the hosting provider logs and for how long.'],
+        todo: ['What the hosting provider logs, and for how long, will be stated here.'],
       },
       {
         heading: 'Privacy notice',
-        todo: ['add the approved privacy notice, the data controller and a contact for privacy requests.'],
+        todo: ['The privacy notice, the data controller and a contact for privacy requests will appear here.'],
       },
     ],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask a privacy question.' },
@@ -692,7 +758,7 @@ export const pages: Record<string, PageCopy> = {
   '/terms/': {
     heading: 'Terms',
     lead: 'The terms for Cyvorel will appear on this page once they are approved.',
-    sections: [{ heading: 'Terms of use', todo: ['add the approved terms.'] }],
+    sections: [{ heading: 'Terms of use', todo: ['The approved terms will appear here.'] }],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask a question about terms.' },
   },
   '/contact/': {
@@ -707,12 +773,12 @@ export const pages: Record<string, PageCopy> = {
     sections: [
       {
         heading: 'Who will respond',
-        todo: ['name the team or role that answers enquiries and the expected reply time.'],
+        todo: ['The team that answers enquiries and the expected reply time will be named here.'],
       },
       {
         heading: 'Where enquiries are handled',
         paragraphs: ['Cyvorel is part of the AvaronX ecosystem.'],
-        todo: ['confirm where AvaronX handles enquiries and how enquiry data is used.'],
+        todo: ['Where AvaronX handles enquiries, and how enquiry data is used, will be stated here.'],
       },
       {
         heading: 'What to include',
@@ -729,16 +795,16 @@ export const pages: Record<string, PageCopy> = {
     heading: 'Set up your workspace',
     lead: 'Read who can sign up and what happens next.',
     sections: [
-      { heading: 'Who can sign up', todo: ['state who can sign up.'] },
-      { heading: 'Price and trial terms', todo: ['state the price and any trial terms.'] },
-      { heading: 'What happens after setup', todo: ['describe the first steps after setup and add the sign-up form.'] },
+      { heading: 'Who can sign up', todo: ['Who can sign up will be stated here.'] },
+      { heading: 'Price and trial terms', todo: ['The price and any trial terms will be stated here.'] },
+      { heading: 'What happens after setup', todo: ['The first steps after setup and the sign-up form will appear here.'] },
     ],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask a question before you start.' },
   },
   '/sign-in/': {
     heading: 'Sign in',
     lead: 'Sign-in for existing users is not connected to this website yet.',
-    sections: [{ heading: 'For the site owner', todo: ['set the product sign-in address in the site configuration.'] }],
+    sections: [{ heading: 'For the site owner', todo: ['Sign-in will be available here once the product address is set.'] }],
     next: { label: 'Contact us', href: '/contact/', text: 'Ask for help with your account.' },
   },
 };
@@ -754,7 +820,7 @@ export const about = {
 
 export const contactEmail = {
   label: 'Send your enquiry by email to',
-  todo: 'add the staffed enquiry email address.',
+  todo: 'hello@example.com',
 };
 
 export const exampleDetails = {

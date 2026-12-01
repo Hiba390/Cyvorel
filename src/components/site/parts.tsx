@@ -18,10 +18,15 @@ export function Time({ iso }: { iso: string }) {
   return <time dateTime={iso}>{`${day} ${c.months[month - 1]} ${year}`}</time>;
 }
 
-export function Todo({ text }: { text: string }) {
+/**
+ * Stands where the owner's details will go: made-up sample data, or a note of what is
+ * still to come. Publishing checks fail while any of these remain.
+ */
+export function Placeholder({ text, sample = false }: { text: string; sample?: boolean }) {
   return (
-    <span className="todo">
-      <strong>{c.ui.todo}</strong> {text}
+    <span className="placeholder">
+      <strong>{sample ? c.ui.sample : c.ui.pending}</strong>
+      <span>{text}</span>
     </span>
   );
 }
@@ -243,7 +248,7 @@ export function ServiceCards({ level }: { level: 2 | 3 }) {
             <dl className="provider">
               <dt>{a.providerLabel}</dt>
               <dd>
-                <Todo text={service.provider} />
+                <Placeholder text={service.provider} sample />
               </dd>
             </dl>
             <Accordion

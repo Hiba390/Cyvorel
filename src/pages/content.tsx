@@ -12,10 +12,11 @@ import {
   ServiceCards,
   SolutionCards,
   StatusList,
-  Todo,
+  Placeholder,
 } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
 import { SmartLink } from '../components/site/smart-link.tsx';
+import { FlipText } from '../components/ui/flip-links.tsx';
 import { Accordion } from '../components/ui/accordion.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
 import { About } from './about.tsx';
@@ -109,7 +110,7 @@ export function SectionText({ section }: { section: en.Section }) {
       <StatusList keys={section.statuses ?? []} />
       {section.todo?.map((text) => (
         <p key={text}>
-          <Todo text={text} />
+          <Placeholder text={text} />
         </p>
       ))}
     </>
@@ -207,9 +208,11 @@ export function ContentPage({ path }: { path: string }) {
               <p className="contact">
                 {c.contactEmail.label}{' '}
                 {ENQUIRY_EMAIL ? (
-                  <a href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a>
+                  <a href={`mailto:${ENQUIRY_EMAIL}`}>
+                    <FlipText text={ENQUIRY_EMAIL} />
+                  </a>
                 ) : (
-                  <Todo text={c.contactEmail.todo} />
+                  <Placeholder text={c.contactEmail.todo} sample />
                 )}
               </p>
             ) : null}

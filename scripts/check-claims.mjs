@@ -1,6 +1,6 @@
 // Fails the build when banned wording appears in the copy or the built pages.
 //   --source-only  check src/copy.ts and src/data/status.ts
-//   --publish      also fail on TODO(owner) placeholders and unconfirmed statuses
+//   --publish      also fail on sample data, placeholders and unconfirmed statuses
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import es from '../src/locales/es.ts';
@@ -118,15 +118,15 @@ function main() {
           else if (/\b(ISO|SOC\s?2)\b/.test(readableText(hero)))
             errors.push('The hero names a single standard');
           const primary = new Set(
-            [...source.matchAll(/<a\b([^>]*\sdata-primary\b[^>]*)>([^<]+)</g)].map(
-              (m) => `${m[2]} -> ${m[1].match(/href="([^"]+)"/)?.[1]}`,
+            [...source.matchAll(/<a\b([^>]*\sdata-primary\b[^>]*)>([\s\S]*?)<\/a>/g)].map(
+              (m) => `${readableText(m[2]).trim()} -> ${m[1].match(/href="([^"]+)"/)?.[1]}`,
             ),
           );
           if (primary.size !== 1)
             errors.push(`Primary action differs across the page: ${[...primary].join(', ')}`);
         }
-        if (args.has('--publish') && text.includes('TODO(owner)'))
-          errors.push(`dist/${file} still has TODO(owner)`);
+        if (args.has('--publish') && /class="placeholder\b/.test(source))
+          errors.push(`dist/${file} still has sample data or placeholders`);
       }
     }
     if (

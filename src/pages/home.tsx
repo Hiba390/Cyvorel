@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { c } from '../i18n.ts';
 import { LAUNCH_MODE } from '../config.ts';
 import fallbackSvg from '../fallback.svg?raw';
@@ -11,14 +11,42 @@ import {
 } from '../components/site/parts.tsx';
 import { ProductExample } from '../components/site/product-example.tsx';
 import DitherDivider from '../components/site/dither-divider.tsx';
+import ShoreWaves from '../components/site/shore-waves.tsx';
 import HowChainSection from '../components/site/how-chain-section.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
+import { Home2 } from './Home2.tsx';
 
-export function Home({ builtDate }: { builtDate: string }) {
+/** The story plays once each time the site is loaded, not on every return to the page. */
+let storyPlayed = false;
+
+export function Home({ builtDate, replay = false }: { builtDate: string; replay?: boolean }) {
   const h = c.hero;
   const canvas = useRef<HTMLCanvasElement>(null);
-  // The 3D layer starts after the page is on screen and stops when the page is left.
-  useEffect(() => mountScene(canvas.current!), []);
+  // The built page is the hero. In the browser the story is laid over it first, unless
+  // motion is reduced or the address points further down the page.
+  const [story, setStory] = useState<'unknown' | 'playing' | 'done'>('unknown');
+  useLayoutEffect(() => {
+    const wanted =
+      (replay || (!storyPlayed && !location.hash)) &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setStory(wanted ? 'playing' : 'done');
+  }, [replay]);
+  // Leaving the page part way through counts as having seen it.
+  useEffect(
+    () => () => {
+      storyPlayed = true;
+    },
+    [],
+  );
+  const endStory = useCallback(() => {
+    storyPlayed = true;
+    setStory('done');
+    document.getElementById('main')?.focus({ preventScroll: true });
+  }, []);
+
+  // The 3D layer starts once the hero is in view, so its entrance is seen, and stops
+  // when the page is left.
+  useEffect(() => (story === 'done' ? mountScene(canvas.current!) : undefined), [story]);
 
   const hero = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -35,7 +63,7 @@ export function Home({ builtDate }: { builtDate: string }) {
     };
   }, []);
 
-  // Hide the 3D scene after #solutions so the post-solutions circular loop & file-with-ring never appear.
+  // The 3D scene is not drawn once the five areas have scrolled past.
   useEffect(() => {
     const el = canvas.current;
     const sol = document.getElementById('solutions');
@@ -51,19 +79,20 @@ export function Home({ builtDate }: { builtDate: string }) {
 
   return (
     <>
+      {story === 'playing' ? <Home2 onDone={endStory} /> : null}
       <canvas id="scene" ref={canvas} aria-hidden="true" />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} inert={story === 'playing'}>
         <div className="frame">
-          {/* Hero: Row B (6/6: title left, animated art right) + Row B (6/6: subtitles left, buttons lower right with blur) */}
+          {/* Hero: title and actions beside the artwork, the summary across the full width. */}
           <section ref={hero} id="hero" className="hero" aria-labelledby="hero-title" data-scene="hero">
             <div className="row">
               <div className="cell cell-6">
+                <p className="hero-category">{h.category}</p>
                 <h1 id="hero-title">
                   {h.title.slice(0, -h.titleAccent.length)}
                   <span>{h.titleAccent}</span>
                 </h1>
                 <div className="hero-actions-below">
-                  <p className="hero-label">{c.ui.nextStep}</p>
                   <p className="cta-row">
                     <PrimaryButton />{' '}
                     {LAUNCH_MODE === 'explore' ? null : (
@@ -72,7 +101,6 @@ export function Home({ builtDate }: { builtDate: string }) {
                       </ButtonLink>
                     )}
                   </p>
-                  <p className="muted">{h.terms}</p>
                 </div>
               </div>
               <div className="cell cell-6 cell--visual hero-art" data-art>
@@ -84,12 +112,9 @@ export function Home({ builtDate }: { builtDate: string }) {
                 />
               </div>
             </div>
-            <div className="row hero-blur">
+            <div className="row row-blur hero-pane">
               <div className="cell cell-12">
-                <div className="hero-subtitle-center">
-                  <p className="hero-label">{h.category}</p>
-                  <p className="hero-support">{h.support}</p>
-                </div>
+                <p className="hero-support">{h.support}</p>
               </div>
             </div>
           </section>
@@ -115,8 +140,6 @@ export function Home({ builtDate }: { builtDate: string }) {
             </div>
           </section>
 
-          <div className="section-spacer" aria-hidden="true" />
-
           {/* Solutions: Row F head (6/6) + Row D (12) */}
           <section id="solutions" className="band" aria-labelledby="solutions-title" data-scene="solutions">
             <div className="row row-blur">
@@ -134,11 +157,7 @@ export function Home({ builtDate }: { builtDate: string }) {
             </div>
           </section>
 
-          <div className="section-spacer" aria-hidden="true" />
-
           <HowChainSection />
-
-          <div className="section-spacer" aria-hidden="true" />
 
           {/* Advice & Closing */}
           <div data-scene="end">
@@ -159,7 +178,7 @@ export function Home({ builtDate }: { builtDate: string }) {
             </section>
 
             <div className="section-divider">
-              <DitherDivider variant="pulse-grid" />
+              <ShoreWaves />
             </div>
 
             {/* Closing: Row H (6 / 3 / 3) */}
