@@ -44,7 +44,7 @@ export function About({ page }: { page: en.PageCopy }) {
             <RoleRows />
           </Band>
 
-          <Band className="split prose-split" title={company.heading}>
+          <Band className="split prose-split prose-seamless" title={company.heading}>
             <SectionText section={company} />
           </Band>
 

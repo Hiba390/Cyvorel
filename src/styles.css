@@ -3204,6 +3204,23 @@ body {
 .prose-split .band-body > :last-child {
   margin-bottom: 0;
 }
+.is-page .prose-seamless .band-body::before {
+  content: none;
+}
+@media (min-width: 62rem) {
+  .is-page .prose-seamless .band-head {
+    border-right: 0;
+  }
+}
+@media (max-width: 61.99rem) {
+  .is-page .prose-seamless .band-head {
+    border-bottom: 0;
+    padding-bottom: 1rem;
+  }
+  .is-page .prose-seamless .band-body {
+    padding-top: 0;
+  }
+}
 
 /* The closing step: title and action side by side on a soft green field. */
 .is-page .feature .band-next .band-head {

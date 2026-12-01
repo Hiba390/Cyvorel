@@ -589,6 +589,7 @@ const css = `
 }
 
 .hc-who{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;padding:clamp(1.25rem,4vw,3rem)}
+.hc-who h3{font-size:clamp(1.4rem,2.2vw,1.85rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:.6rem}
 .hc-who dl{margin:0}
 .hc-who dl>div{padding:1.1rem 0;border-top:1px solid var(--hc-line)}
 .hc-who dl>div:first-child{border-top:0;padding-top:0}
