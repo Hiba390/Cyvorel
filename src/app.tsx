@@ -1,9 +1,10 @@
 // The whole site. Rendered to HTML at build time (render.tsx) and hydrated in the
 // browser (main.tsx).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { pages } from './copy.ts';
 import { c } from './i18n.ts';
+import { mountScene } from './lib/scene-loader.ts';
 import { Footer } from './components/site/footer.tsx';
 import { RouteEffects } from './components/site/route-effects.tsx';
 import { SmoothScroll } from './components/site/smooth-scroll.tsx';
@@ -71,10 +72,14 @@ export function App({ builtDate }: { builtDate: string }) {
   useLanguageMenu();
   useSpotlight();
 
+  const loaderCanvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => (loaderCanvas.current ? mountScene(loaderCanvas.current) : undefined), []);
+
   return (
     <div className={path === '/' ? 'site is-home' : 'site is-page'}>
       {/* Loading screen, styled in styles.css. It stays mounted, so it never replays. */}
       <div className="loader" aria-hidden="true">
+        <canvas className="loader-scene" ref={loaderCanvas} aria-hidden="true" />
         <div className="loader-bar" />
       </div>
       <a className="skip-link" href="#main">

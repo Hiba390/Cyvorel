@@ -6,12 +6,12 @@ import { mountScene } from '../lib/scene-loader.ts';
 import {
   PrimaryButton,
   primaryAction,
-  RoleList,
   ServiceCards,
   SolutionCards,
-  StepCards,
 } from '../components/site/parts.tsx';
 import { ProductExample } from '../components/site/product-example.tsx';
+import DitherDivider from '../components/site/dither-divider.tsx';
+import HowChainSection from '../components/site/how-chain-section.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
 
 export function Home({ builtDate }: { builtDate: string }) {
@@ -35,18 +35,19 @@ export function Home({ builtDate }: { builtDate: string }) {
     };
   }, []);
 
-  const legend = (
-    <ul className="legend" aria-label={c.how.legendLabel}>
-      <li>
-        <span className="node node-agent" aria-hidden="true" />
-        {c.how.legendAgent}
-      </li>
-      <li>
-        <span className="node node-person" aria-hidden="true" />
-        {c.how.legendPerson}
-      </li>
-    </ul>
-  );
+  // Hide the 3D scene after #solutions so the post-solutions circular loop & file-with-ring never appear.
+  useEffect(() => {
+    const el = canvas.current;
+    const sol = document.getElementById('solutions');
+    if (!el || !sol) return;
+    const onScroll = () => {
+      const past = sol.getBoundingClientRect().bottom <= 0;
+      el.style.visibility = past ? 'hidden' : 'visible';
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <>
@@ -61,24 +62,8 @@ export function Home({ builtDate }: { builtDate: string }) {
                   {h.title.slice(0, -h.titleAccent.length)}
                   <span>{h.titleAccent}</span>
                 </h1>
-              </div>
-              <div className="cell cell-6 cell--visual hero-art" data-art>
-                <div
-                  className="fallback-art"
-                  role="img"
-                  aria-label={h.artAlt}
-                  dangerouslySetInnerHTML={{ __html: fallbackSvg }}
-                />
-              </div>
-            </div>
-            <div className="row hero-blur">
-              <div className="cell cell-6">
-                <p className="hero-label">{h.category}</p>
-                <p className="hero-support">{h.support}</p>
-              </div>
-              <div className="cell cell-6">
-                <p className="hero-label">{c.ui.nextStep}</p>
-                <div className="cell-bottom">
+                <div className="hero-actions-below">
+                  <p className="hero-label">{c.ui.nextStep}</p>
                   <p className="cta-row">
                     <PrimaryButton />{' '}
                     {LAUNCH_MODE === 'explore' ? null : (
@@ -90,8 +75,28 @@ export function Home({ builtDate }: { builtDate: string }) {
                   <p className="muted">{h.terms}</p>
                 </div>
               </div>
+              <div className="cell cell-6 cell--visual hero-art" data-art>
+                <div
+                  className="fallback-art"
+                  role="img"
+                  aria-label={h.artAlt}
+                  dangerouslySetInnerHTML={{ __html: fallbackSvg }}
+                />
+              </div>
+            </div>
+            <div className="row hero-blur">
+              <div className="cell cell-12">
+                <div className="hero-subtitle-center">
+                  <p className="hero-label">{h.category}</p>
+                  <p className="hero-support">{h.support}</p>
+                </div>
+              </div>
             </div>
           </section>
+
+          <div className="section-divider">
+            <DitherDivider variant="rain" />
+          </div>
 
           {/* Example: Row F head (6/6) + Row D (12) */}
           <section id="example" className="band" aria-labelledby="example-title" data-scene="example">
@@ -110,9 +115,11 @@ export function Home({ builtDate }: { builtDate: string }) {
             </div>
           </section>
 
+          <div className="section-spacer" aria-hidden="true" />
+
           {/* Solutions: Row F head (6/6) + Row D (12) */}
           <section id="solutions" className="band" aria-labelledby="solutions-title" data-scene="solutions">
-            <div className="row">
+            <div className="row row-blur">
               <div className="cell cell-6">
                 <h2 id="solutions-title">{c.solutions.title}</h2>
               </div>
@@ -127,31 +134,11 @@ export function Home({ builtDate }: { builtDate: string }) {
             </div>
           </section>
 
-          {/* How it works: Row F head (6/6) + Row D (12) + Row F (6/6) */}
-          <section id="how" className="band" aria-labelledby="how-title" data-scene="how">
-            <div className="row">
-              <div className="cell cell-6">
-                <h2 id="how-title">{c.how.title}</h2>
-              </div>
-              <div className="cell cell-6">
-                <p>{c.how.intro}</p>
-                {legend}
-              </div>
-            </div>
-            <div className="row">
-              <div className="cell cell-12 cell--flush">
-                <StepCards />
-              </div>
-            </div>
-            <div className="row">
-              <div className="cell cell-6">
-                <h3 className="sub-title">{c.how.whoTitle}</h3>
-              </div>
-              <div className="cell cell-6 cell--flush">
-                <RoleList />
-              </div>
-            </div>
-          </section>
+          <div className="section-spacer" aria-hidden="true" />
+
+          <HowChainSection />
+
+          <div className="section-spacer" aria-hidden="true" />
 
           {/* Advice & Closing */}
           <div data-scene="end">
@@ -170,6 +157,10 @@ export function Home({ builtDate }: { builtDate: string }) {
                 </div>
               </div>
             </section>
+
+            <div className="section-divider">
+              <DitherDivider variant="pulse-grid" />
+            </div>
 
             {/* Closing: Row H (6 / 3 / 3) */}
             <section id="next" className="band closing" aria-labelledby="next-title">
