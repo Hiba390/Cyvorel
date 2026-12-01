@@ -2142,6 +2142,183 @@ html.menu-open {
   padding: 1.2rem var(--inset);
 }
 
+/* The light under the pointer, on the rows of inner pages too. */
+.accordion-item {
+  position: relative;
+  isolation: isolate;
+}
+@media (hover: hover) {
+  .is-page .accordion-item::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(
+      22rem circle at var(--x, 50%) var(--y, 0%),
+      color-mix(in srgb, var(--brand) 9%, transparent),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease-out);
+  }
+  .is-page .accordion-item:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Dark theme. Every colour on the site comes from these variables. */
+:root[data-theme='dark'] {
+  --bg: #0f1216;
+  --wash: #171b21;
+  --brand: #4fc3ad;
+  --brand-dark: #86dccb;
+  --brand-tint: #12312b;
+  --ink: #eef1f4;
+  --text-2: #adb6c1;
+  --line: #2a3139;
+  --ok: #63d49c;
+  --warn: #e8b75c;
+  --unavailable: #a6afbd;
+  --shadow-card: 0 1px 2px #00000066, 0 12px 28px -18px #000000aa;
+  --shadow-lift: 0 2px 4px #00000077, 0 28px 44px -22px #000000cc;
+  color-scheme: dark;
+}
+/* The logo is drawn in dark ink, so it is lightened on dark backgrounds. */
+:root[data-theme='dark'] img[src='/cyvorel-logo.svg'] {
+  filter: brightness(0) invert(0.94);
+}
+.theme-toggle .icon-sun,
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+:root[data-theme='dark'] .theme-toggle .icon-sun {
+  display: block;
+}
+
+/* Right-to-left: arrows point the way the text reads. */
+[dir='rtl'] .button-arrow,
+[dir='rtl'] .crumbs .back-link svg,
+[dir='rtl'] .solution .more svg,
+[dir='rtl'] .record-links svg {
+  scale: -1 1;
+}
+
+/* Urdu is set in Nastaliq, which joins letters and needs taller lines. */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011,
+    U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+200C-200E, U+2010-2011,
+    U+FB50-FDFF, U+FE70-FEFF;
+}
+/* The Urdu language name in the menu uses the same face on every page. */
+[lang='ur'] {
+  font-family: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
+}
+:root:lang(ur) {
+  --font-body: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
+  --font-strong: 'Noto Nastaliq Urdu', 'Noto Sans', serif;
+}
+:root:lang(ur) * {
+  letter-spacing: 0 !important;
+}
+:root:lang(ur) body,
+:root:lang(ur) p,
+:root:lang(ur) li,
+:root:lang(ur) dd,
+:root:lang(ur) dt,
+:root:lang(ur) a,
+:root:lang(ur) span {
+  line-height: 2.15;
+}
+:root:lang(ur) h1,
+:root:lang(ur) h2,
+:root:lang(ur) h3,
+:root:lang(ur) h4,
+:root:lang(ur) h1 span {
+  line-height: 1.85;
+}
+:root:lang(ur) .hero h1 {
+  max-width: 13em;
+  font-size: clamp(1.75rem, 7.5vw, 2.75rem);
+  padding-bottom: 0.2em;
+}
+@media (min-width: 62rem) {
+  :root:lang(ur) .hero h1 {
+    font-size: clamp(2rem, min(3.4vw, 6svh), 4.25rem);
+  }
+}
+
+/* The top bar stays one row. On small screens it tightens instead of wrapping. */
+.nav-bar {
+  min-width: 0;
+}
+.theme-toggle {
+  align-self: center;
+}
+@media (max-width: 29.99rem) {
+  .nav-bar {
+    column-gap: 0;
+    padding-inline-start: 0.25rem;
+  }
+  .nav-bar > div:first-child a {
+    min-width: 40px;
+  }
+  .nav-bar > div:first-child img {
+    height: 1.6rem;
+  }
+  .nav-actions {
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .nav-actions > a:not(.nav-cta) {
+    font-size: 0.8rem;
+    white-space: normal;
+    line-height: 1.25;
+    max-width: 4.5rem;
+  }
+  .nav-actions .nav-cta {
+    font-size: 0.8rem;
+    padding-inline: 0.5rem;
+    white-space: normal;
+    line-height: 1.25;
+    max-width: 6.5rem;
+    text-align: center;
+  }
+  .theme-toggle,
+  .menu-button {
+    width: 36px;
+    flex: none;
+  }
+}
+/* Spanish links are longer, so they sit closer together on smaller desktops. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  :root:lang(es) .nav-menu .nav-link {
+    font-size: 0.8rem;
+  }
+  :root:lang(es) .nav-list {
+    gap: 0.5rem;
+  }
+  :root:lang(es) .nav-actions {
+    gap: 0.5rem;
+  }
+  :root:lang(es) .nav-actions a {
+    font-size: 0.8rem;
+  }
+}
+
 /* The number being read: a green box with the number inverted in it. Placed by scene.ts. */
 .digit-marker {
   position: fixed;
@@ -3398,4 +3575,93 @@ body {
 }
 .guides[data-snap] > li {
   grid-column: auto;
+}
+
+/* Integrations: three ways in, the gate they all pass, then who is accountable. */
+.integrations .page-head .band-side {
+  max-width: 34ch;
+  color: var(--ink);
+  font-size: clamp(1.3rem, 2.1vw, 1.875rem);
+  line-height: 1.45;
+}
+@media (min-width: 62rem) {
+  .is-page .integrations .page-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--page-x);
+    align-items: end;
+  }
+}
+.source-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.source-list[data-snap] > li {
+  grid-column: auto;
+}
+@media (min-width: 48rem) {
+  .source-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.source .icon-tile {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 2.5rem;
+}
+.source:hover .icon-tile {
+  background: var(--brand);
+  color: var(--bg);
+}
+.source h3 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  letter-spacing: -0.015em;
+}
+.source .status {
+  margin-top: auto;
+}
+.source.is-planned .icon-tile {
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, var(--bg));
+  color: var(--text-2);
+}
+.source.is-planned:hover .icon-tile {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.source-gate {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.75rem var(--page-x);
+  background: var(--brand-tint);
+  border-right: 1px dotted var(--line);
+  border-bottom: 1px dotted var(--line);
+}
+.source-gate .icon-tile {
+  background: var(--brand);
+  color: var(--bg);
+}
+.source-gate p {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-strong);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.45;
+}
+.is-page .sources .band-body:has(> [data-snap]) {
+  padding: 0;
+}
+.integrations dt {
+  margin-bottom: 0.4rem;
+  font-size: 1.3rem;
+}
+.integrations dd {
+  max-width: 60ch;
+  color: var(--text-2);
 }

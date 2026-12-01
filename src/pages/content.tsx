@@ -21,6 +21,7 @@ import { ButtonLink } from '../components/ui/button.tsx';
 import { About } from './about.tsx';
 import { HowItWorks } from './how-it-works.tsx';
 import { Resources } from './resources.tsx';
+import { Integrations } from './integrations.tsx';
 
 /** A solid brand-green house. The door takes the page colour: white, or near black in dark. */
 function HomeIcon() {
@@ -193,6 +194,7 @@ export function ContentPage({ path }: { path: string }) {
   if (path === '/about/') return <About page={page} />;
   if (path === '/how-it-works/') return <HowItWorks page={page} />;
   if (path === '/resources/') return <Resources page={page} />;
+  if (path === '/integrations/') return <Integrations page={page} />;
   return (
     <main id="main" tabIndex={-1} className="page">
       <PageHead

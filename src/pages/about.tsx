@@ -38,37 +38,37 @@ export function About({ page }: { page: en.PageCopy }) {
             );
           })}
         </ul>
-      </Band>
+          </Band>
 
-      <Band className="people" title={a.peopleTitle} side={<p>{a.peopleIntro}</p>}>
-        <RoleRows />
-      </Band>
+          <Band className="people" title={a.peopleTitle} side={<p>{a.peopleIntro}</p>}>
+            <RoleRows />
+          </Band>
 
-      <Band className="split prose-split" title={company.heading}>
-        <SectionText section={company} />
-      </Band>
+          <Band className="split prose-split" title={company.heading}>
+            <SectionText section={company} />
+          </Band>
 
-      <Band
-        title={services.heading}
-        side={
-          <>
-            <p>{a.servicesNote}</p>
-            <SectionText section={services} />
-          </>
-        }
-      >
-        <ul className="service-list" data-snap>
-          {c.advice.services.map((service) => (
-            <Reveal as="li" key={service.title} className="service card">
-              <h3>{service.title}</h3>
-              <p className="muted">{service.expanded}</p>
-              <StatusChip id={service.status} withName={false} />
-            </Reveal>
-          ))}
-        </ul>
-      </Band>
+          <Band
+            title={services.heading}
+            side={
+              <>
+                <p>{a.servicesNote}</p>
+                <SectionText section={services} />
+              </>
+            }
+          >
+            <ul className="service-list" data-snap>
+              {c.advice.services.map((service) => (
+                <Reveal as="li" key={service.title} className="service card">
+                  <h3>{service.title}</h3>
+                  <p className="muted">{service.expanded}</p>
+                  <StatusChip id={service.status} withName={false} />
+                </Reveal>
+              ))}
+            </ul>
+          </Band>
 
-      <NextStep page={page} />
-    </main>
-  );
+          <NextStep page={page} />
+        </main>
+        );
 }
