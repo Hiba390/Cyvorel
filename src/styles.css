@@ -3766,15 +3766,18 @@ body {
 
 /* ---------- Home: five kinds of work, with one number beside them ---------- */
 @media (min-width: 62rem) {
+  .has-3d #solutions > .row:last-child > .cell {
+    padding-block: clamp(2.5rem, 6svh, 4.5rem);
+  }
   .has-3d.has-3d #solutions .solution-list[data-snap] {
     grid-template-columns: minmax(0, 1fr);
-    width: 50%;
+    width: min(44%, 32rem);
   }
   .has-3d.has-3d #solutions .solution-list[data-snap] > li {
     grid-column: 1 / -1;
-    min-height: 46svh;
+    min-height: clamp(11.5rem, 24svh, 14.5rem);
     justify-content: center;
-    padding-inline: clamp(1.25rem, 3.5vw, 3.5rem);
+    padding: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
   }
   .has-3d #solutions .solution .more {
     margin-top: 0;
@@ -3782,6 +3785,10 @@ body {
   }
   .has-3d #solutions .solution > .icon-tile {
     align-self: flex-start;
+    margin-bottom: 0.65rem;
+  }
+  .has-3d #solutions .solution p {
+    margin-bottom: 0.7rem;
   }
 }
 
@@ -4089,7 +4096,7 @@ body {
 }
 @media (min-width: 62rem) {
   .has-3d.has-3d #solutions .solution-list[data-snap] > li {
-    min-height: 56svh;
+    min-height: clamp(11.5rem, 24svh, 14.5rem);
   }
 }
 .role-files {
@@ -4102,7 +4109,7 @@ body {
 /* Phones: the number shows through the five areas, behind their text. */
 @media (max-width: 61.99rem) {
   .has-3d.has-3d #solutions .solution-list[data-snap] > li {
-    min-height: 44svh;
+    min-height: clamp(12rem, 26svh, 16rem);
     justify-content: center;
     background: transparent !important;
   }
