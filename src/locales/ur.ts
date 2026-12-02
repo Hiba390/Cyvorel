@@ -689,6 +689,30 @@ const dictionary: Record<string, string> = {
     "چھوڑیں",
   "Pause":
     "روکیں",
+  "Separate records":
+    "الگ الگ ریکارڈ",
+  "Different owners":
+    "مختلف ذمہ دار",
+  "One place for records":
+    "ریکارڈ کے لیے ایک جگہ",
+  "Collected":
+    "جمع کیا گیا",
+  "Drafted by an agent":
+    "ایجنٹ نے مسودہ بنایا",
+  "Agent drafts":
+    "ایجنٹ مسودہ بناتا ہے",
+  "Person reviews":
+    "ایک شخص جائزہ لیتا ہے",
+  "Decision recorded":
+    "فیصلہ درج ہوتا ہے",
+  "Named owner":
+    "نامزد ذمہ دار",
+  "Due date set":
+    "آخری تاریخ مقرر",
+  "Checked again later":
+    "بعد میں دوبارہ جانچ",
+  "Same steps in every area":
+    "ہر شعبے میں وہی مراحل",
   "Resume":
     "جاری رکھیں",
   "AI agent":

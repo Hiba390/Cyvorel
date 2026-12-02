@@ -689,6 +689,30 @@ const dictionary: Record<string, string> = {
     "Omitir",
   "Pause":
     "Pausar",
+  "Separate records":
+    "Registros separados",
+  "Different owners":
+    "Responsables distintos",
+  "One place for records":
+    "Un solo lugar para los registros",
+  "Collected":
+    "Recopilado",
+  "Drafted by an agent":
+    "Redactado por un agente",
+  "Agent drafts":
+    "El agente redacta",
+  "Person reviews":
+    "Una persona revisa",
+  "Decision recorded":
+    "Decisión registrada",
+  "Named owner":
+    "Responsable con nombre",
+  "Due date set":
+    "Fecha límite fijada",
+  "Checked again later":
+    "Se comprueba de nuevo después",
+  "Same steps in every area":
+    "Los mismos pasos en cada área",
   "Resume":
     "Reanudar",
   "AI agent":

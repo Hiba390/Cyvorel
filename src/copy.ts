@@ -103,6 +103,22 @@ export const story = {
   skip: 'Skip',
   pause: 'Pause',
   resume: 'Resume',
+  /** Short notes on the pictures, each joined to its place by a thin curved line. */
+  notes: {
+    separate: 'Separate records',
+    owners: 'Different owners',
+    together: 'One place for records',
+    collected: 'Collected',
+    drafted: 'Drafted by an agent',
+    decided: 'Decided by a person',
+    agentDrafts: 'Agent drafts',
+    personReviews: 'Person reviews',
+    recorded: 'Decision recorded',
+    owner: 'Named owner',
+    due: 'Due date set',
+    recheck: 'Checked again later',
+    samePath: 'Same steps in every area',
+  },
   /** Who speaks in the story. */
   cast: { team: 'Your team', agent: 'AI agent', adviser: 'Adviser' },
   chapters: [
