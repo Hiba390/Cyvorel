@@ -237,23 +237,23 @@ type Angle = [zoom: number, x: number, y: number, roll: number, tilt: number, tu
 /** For each chapter, where the camera starts and where it travels to. */
 const SHOTS: [Angle, Angle][] = [
   [[1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0]],
-  // Wide on the heaps, pulling back.
-  [[1.14, 0, 0, -3, 0, 0], [0.98, 0, 0, 0.5, 0, 0]],
-  // Pushing in on the workspace.
-  [[0.8, 0, 0, 5, 0, 0], [1.08, 0, 0, 0, 0, 0]],
-  // From low down, rising to the record.
-  [[0.88, 0, 0.04, 0, 28, 0], [1.03, 0, 0, 0, 3, 0]],
-  // Travelling past, agent to person.
-  [[1.04, 0.08, 0, 0, 0, -32], [1, -0.02, 0, 0, 0, -4]],
+  // The heaps, easing back.
+  [[1.04, 0, 0, -1.2, 0, 0], [1, 0, 0, 0.4, 0, 0]],
+  // Drawing in on the workspace.
+  [[0.95, 0, 0, 1.8, 0, 0], [1.03, 0, 0, 0, 0, 0]],
+  // From a little below, rising to the record.
+  [[0.96, 0, 0.015, 0, 5, 0], [1.01, 0, 0, 0, 1, 0]],
+  // Passing by, agent to person.
+  [[1.01, 0.025, 0, 0, 0, -6], [1, -0.01, 0, 0, 0, -1]],
   // Closing in on the one action.
-  [[0.74, 0, 0, -6, 0, 0], [1.09, 0, 0, -1, 0, 0]],
-  // Circling the five areas.
-  [[0.78, 0, 0, -16, 0, 0], [1.02, 0, 0, 3, 0, 0]],
+  [[0.94, 0, 0, -2, 0, 0], [1.03, 0, 0, -0.5, 0, 0]],
+  // Turning gently round the five areas.
+  [[0.95, 0, 0, -3, 0, 0], [1.01, 0, 0, 1, 0, 0]],
   // From the other side, to the advisers.
-  [[1.02, -0.08, 0, 0, 0, 30], [1, 0.01, 0, 0, 0, 4]],
-  // The reveal: back out to the whole mark.
-  [[1.16, 0, 0, 4, 0, 0], [0.98, 0, 0, 0, 0, 0]],
-];
+  [[1.01, -0.025, 0, 0, 0, 6], [1, 0.005, 0, 0, 0, 1]],
+  // Back out to the whole mark.
+  [[1.04, 0, 0, 1.5, 0, 0], [0.99, 0, 0, 0, 0, 0]],
+]
 /** Seconds a camera move takes. */
 const TRAVEL = 5.5;
 
@@ -324,7 +324,7 @@ export function createStoryFiles(canvas: HTMLCanvasElement, area: HTMLElement): 
       camera[k] += (mix(start[k], end[k], along) - camera[k]) * 0.055;
     }
     const [zoom, panX, panY, roll, tilt, turn] = camera;
-    const swing = 1 - 0.12 * Math.sin(Math.PI * clamp(position - from));
+    const swing = 1 - 0.04 * Math.sin(Math.PI * clamp(position - from));
     set.setProperty('--cam-zoom', String(zoom * swing));
     set.setProperty('--cam-x', `${panX * art.w}px`);
     set.setProperty('--cam-y', `${panY * art.h}px`);
