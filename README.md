@@ -15,7 +15,7 @@ Node 22.22 or newer is required (React Router 8).
 | `npm run build` | Fonts, type check, claim check, bundle, pre-render, claim check of the built pages. |
 | `npm test` | Unit tests followed by the full build. |
 | `npm run preview` | Serves `dist/`, including the real 404 page. |
-| `npm run check:publish` | Also fails on `TODO(owner)` and unconfirmed statuses. Run before publishing. |
+| `npm run check:publish` | Also fails on sample data, placeholders and unconfirmed statuses. Run before publishing. |
 
 To test the 3D layer, add `?3d=off` (show the fallback) or `?3d=force` (skip the
 performance checks) to the home page address.
@@ -96,7 +96,8 @@ values, and re-check contrast.
 
 ## TODO(owner)
 
-Visible placeholders on the site:
+Visible placeholders on the site (boxed, marked "Sample" or "To be added"; the names,
+address and email shown are made up):
 
 - Footer: registered company name, address and registration details.
 - Advice: provider names for vCISO, vDPO and Managed Trust Assurance.

@@ -5,6 +5,7 @@ import { areaIcons } from '../components/site/area-icons.ts';
 import { Band } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
 import { SmartLink } from '../components/site/smart-link.tsx';
+import { FlipText } from '../components/ui/flip-links.tsx';
 import { PageHead } from './content.tsx';
 
 export function Resources({ page }: { page: en.PageCopy }) {
@@ -32,7 +33,9 @@ export function Resources({ page }: { page: en.PageCopy }) {
                         <span className="icon-tile">
                           <Icon size={18} aria-hidden="true" />
                         </span>
-                        <span className="guide-label">{area.title}</span>
+                        <span className="guide-label">
+                          <FlipText text={area.title} />
+                        </span>
                         <ArrowUpRight size={17} aria-hidden="true" />
                       </SmartLink>
                     </li>
@@ -52,7 +55,9 @@ export function Resources({ page }: { page: en.PageCopy }) {
                     <span className="icon-tile" aria-hidden="true">
                       {i + 1}
                     </span>
-                    <span className="guide-label">{step.title}</span>
+                    <span className="guide-label">
+                      <FlipText text={step.title} />
+                    </span>
                     <ArrowUpRight size={17} aria-hidden="true" />
                   </SmartLink>
                 </li>

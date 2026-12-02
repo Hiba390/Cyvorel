@@ -43,22 +43,26 @@ const dictionary: Record<string, string> = {
     "Disponibilidad",
   "Virtual chief information security officer":
     "Director virtual de seguridad de la información",
-  "name of the vCISO provider.":
-    "nombre del proveedor de vCISO.",
+  "Sample":
+    "Ejemplo",
+  "To be added":
+    "Pendiente",
+  "Example Advisory Ltd":
+    "Example Advisory Ltd (ejemplo)",
   "An adviser helps you turn security requirements into a risk assessment and an improvement plan, and helps you report progress to management.":
     "Un asesor le ayuda a convertir los requisitos de seguridad en una evaluación de riesgos y un plan de mejora, y a informar del avance a la dirección.",
   "Virtual data protection officer":
     "Delegado virtual de protección de datos",
-  "name of the vDPO provider.":
-    "nombre del proveedor de vDPO.",
+  "Example Privacy Partners":
+    "Example Privacy Partners (ejemplo)",
   "An adviser helps you review uses of personal data, assess privacy risks and record safeguards. Legal and privacy judgments stay with authorised people.":
     "Un asesor le ayuda a revisar los usos de datos personales, evaluar los riesgos de privacidad y registrar las salvaguardas. Las decisiones jurídicas y de privacidad corresponden a personas autorizadas.",
   "Managed Trust Assurance":
     "Managed Trust Assurance",
   "A managed service run by advisers":
     "Un servicio gestionado a cargo de asesores",
-  "name of the Managed Trust Assurance provider.":
-    "nombre del proveedor de Managed Trust Assurance.",
+  "Example Assurance Co":
+    "Example Assurance Co (ejemplo)",
   "Advisers help run agreed review work with your team. The exact scope of this service is still to be confirmed.":
     "Los asesores ayudan a llevar a cabo con su equipo las revisiones acordadas. El alcance exacto de este servicio está por confirmar.",
   "Certification comes from the certification body. SOC 2 reports come from independent CPA (certified public accountant) firms.":
@@ -71,8 +75,8 @@ const dictionary: Record<string, string> = {
     "Empiece por el trabajo que requiere atención y acuerde quién se ocupa de él.",
   "Send your enquiry by email to":
     "Envíe su consulta por correo electrónico a",
-  "add the staffed enquiry email address.":
-    "añadir la dirección de correo atendida para consultas.",
+  "hello@example.com":
+    "hello@example.com",
   "Follow one record to its next check":
     "Siga un registro hasta su próxima comprobación",
   "Each area follows one record from collection to a decision, an assigned action and a follow-up date.":
@@ -225,12 +229,12 @@ const dictionary: Record<string, string> = {
     "Empresa",
   "More information":
     "Más información",
-  "registered company name.":
-    "razón social registrada.",
-  "registered address.":
-    "domicilio social.",
-  "company registration details.":
-    "datos de inscripción de la empresa.",
+  "Example Company Ltd":
+    "Example Company Ltd (ejemplo)",
+  "1 Example Street, Example Town":
+    "Calle Ejemplo 1, Ciudad Muestra",
+  "Registration no. 00000000":
+    "N.º de registro 00000000",
   "About":
     "Acerca de",
   "Contact":
@@ -423,8 +427,8 @@ const dictionary: Record<string, string> = {
     "Una persona de su equipo autoriza cualquier acceso antes de recopilar registros.",
   "Named systems":
     "Sistemas concretos",
-  "list each supported export and system connection once it is confirmed.":
-    "enumerar cada exportación compatible y conexión de sistema cuando esté confirmada.",
+  "Supported exports and system connections will be listed here.":
+    "Aquí se indicarán las exportaciones compatibles y las conexiones con sistemas.",
   "Your team provides records or sets up the agreed source.":
     "Su equipo aporta registros o configura la fuente acordada.",
   "A named person on your team checks what arrived.":
@@ -461,12 +465,12 @@ const dictionary: Record<string, string> = {
     "Cyvorel y AvaronX",
   "Cyvorel is part of the AvaronX ecosystem. You do not need to know AvaronX to use this site or to ask about Cyvorel.":
     "Cyvorel forma parte del ecosistema AvaronX. No necesita conocer AvaronX para usar este sitio ni para preguntar por Cyvorel.",
-  "describe the relationship between Cyvorel and AvaronX, including which organisation contracts with customers.":
-    "describir la relación entre Cyvorel y AvaronX, incluida la organización que contrata con los clientes.",
+  "The relationship between Cyvorel and AvaronX, including which organisation contracts with customers, will be described here.":
+    "Aquí se describirá la relación entre Cyvorel y AvaronX, incluida la organización que contrata con los clientes.",
   "Services that use Cyvorel":
     "Servicios que usan Cyvorel",
-  "confirm which services use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance.":
-    "confirmar qué servicios usan Cyvorel, por ejemplo vCISO, vDPO y Managed Trust Assurance.",
+  "The services that use Cyvorel, for example vCISO, vDPO and Managed Trust Assurance, will be listed here.":
+    "Aquí se indicarán los servicios que usan Cyvorel, por ejemplo vCISO, vDPO y Managed Trust Assurance.",
   "Contact us":
     "Contáctenos",
   "Ask a question about Cyvorel.":
@@ -479,28 +483,28 @@ const dictionary: Record<string, string> = {
     "Las páginas de este sitio cargan sus fuentes, scripts y estilos desde la misma dirección que la página.",
   "The Cyvorel platform":
     "La plataforma Cyvorel",
-  "add confirmed facts about hosting, access control, data protection and how to report a security problem.":
-    "añadir hechos confirmados sobre alojamiento, control de acceso, protección de datos y cómo notificar un problema de seguridad.",
+  "Facts about hosting, access control, data protection and how to report a security problem will appear here.":
+    "Aquí aparecerán datos sobre el alojamiento, el control de acceso, la protección de datos y cómo comunicar un problema de seguridad.",
   "Ask a security question.":
     "Haga una pregunta sobre seguridad.",
   "This page lists only confirmed facts about how Cyvorel itself handles personal data.":
     "Esta página recoge solo hechos confirmados sobre cómo trata los datos personales la propia Cyvorel.",
   "The code of this website sets no cookies and includes no analytics scripts. Fonts are served from this website, so reading it sends no request to a font service run by another company.":
     "El código de este sitio no instala cookies ni incluye scripts de analítica. Las fuentes se sirven desde este sitio, por lo que al leerlo no se envía ninguna petición a un servicio de fuentes de otra empresa.",
-  "confirm what the hosting provider logs and for how long.":
-    "confirmar qué registra el proveedor de alojamiento y durante cuánto tiempo.",
+  "What the hosting provider logs, and for how long, will be stated here.":
+    "Aquí se indicará qué registra el proveedor de alojamiento y durante cuánto tiempo.",
   "Privacy notice":
     "Aviso de privacidad",
-  "add the approved privacy notice, the data controller and a contact for privacy requests.":
-    "añadir el aviso de privacidad aprobado, el responsable del tratamiento y un contacto para solicitudes de privacidad.",
+  "The privacy notice, the data controller and a contact for privacy requests will appear here.":
+    "Aquí aparecerán el aviso de privacidad, el responsable del tratamiento y un contacto para solicitudes de privacidad.",
   "Ask a privacy question.":
     "Haga una pregunta sobre privacidad.",
   "The terms for Cyvorel will appear on this page once they are approved.":
     "Los términos de Cyvorel aparecerán en esta página cuando estén aprobados.",
   "Terms of use":
     "Términos de uso",
-  "add the approved terms.":
-    "añadir los términos aprobados.",
+  "The approved terms will appear here.":
+    "Aquí aparecerán las condiciones aprobadas.",
   "Ask a question about terms.":
     "Haga una pregunta sobre los términos.",
   "Send questions about Cyvorel to the enquiry team.":
@@ -513,14 +517,14 @@ const dictionary: Record<string, string> = {
     "Díganos qué trabajo requiere atención y una persona le responderá.",
   "Who will respond":
     "Quién responderá",
-  "name the team or role that answers enquiries and the expected reply time.":
-    "indicar el equipo o puesto que responde las consultas y el plazo de respuesta previsto.",
+  "The team that answers enquiries and the expected reply time will be named here.":
+    "Aquí se indicarán el equipo que responde las consultas y el plazo de respuesta previsto.",
   "Where enquiries are handled":
     "Dónde se gestionan las consultas",
   "Cyvorel is part of the AvaronX ecosystem.":
     "Cyvorel forma parte del ecosistema AvaronX.",
-  "confirm where AvaronX handles enquiries and how enquiry data is used.":
-    "confirmar dónde gestiona AvaronX las consultas y cómo se usan sus datos.",
+  "Where AvaronX handles enquiries, and how enquiry data is used, will be stated here.":
+    "Aquí se indicará dónde gestiona AvaronX las consultas y cómo se usan sus datos.",
   "What to include":
     "Qué incluir",
   "Give your name and your organisation.":
@@ -535,16 +539,16 @@ const dictionary: Record<string, string> = {
     "Vea quién puede registrarse y qué ocurre después.",
   "Who can sign up":
     "Quién puede registrarse",
-  "state who can sign up.":
-    "indicar quién puede registrarse.",
+  "Who can sign up will be stated here.":
+    "Aquí se indicará quién puede registrarse.",
   "Price and trial terms":
     "Precio y condiciones de prueba",
-  "state the price and any trial terms.":
-    "indicar el precio y las condiciones de prueba.",
+  "The price and any trial terms will be stated here.":
+    "Aquí se indicarán el precio y las condiciones de prueba.",
   "What happens after setup":
     "Qué ocurre tras la configuración",
-  "describe the first steps after setup and add the sign-up form.":
-    "describir los primeros pasos tras la configuración y añadir el formulario de registro.",
+  "The first steps after setup and the sign-up form will appear here.":
+    "Aquí aparecerán los primeros pasos tras la configuración y el formulario de registro.",
   "Ask a question before you start.":
     "Haga una pregunta antes de empezar.",
   "Sign in":
@@ -553,8 +557,8 @@ const dictionary: Record<string, string> = {
     "El inicio de sesión para usuarios actuales aún no está conectado a este sitio.",
   "For the site owner":
     "Para el propietario del sitio",
-  "set the product sign-in address in the site configuration.":
-    "configurar la dirección de inicio de sesión del producto en la configuración del sitio.",
+  "Sign-in will be available here once the product address is set.":
+    "El inicio de sesión estará disponible aquí cuando se configure la dirección del producto.",
   "Ask for help with your account.":
     "Pida ayuda con su cuenta.",
   "Prepared by an agent":
@@ -609,6 +613,8 @@ const dictionary: Record<string, string> = {
     "Saltar al contenido principal",
   "Back to Solutions":
     "Volver a Soluciones",
+  "Back to top":
+    "Volver arriba",
   "Cyvorel home":
     "Inicio de Cyvorel",
   "Main":
@@ -639,5 +645,71 @@ const dictionary: Record<string, string> = {
     "Revisión de requisitos: Harrow Retail",
   "Supplier review: Quillbrook Print":
     "Revisión de proveedor: Quillbrook Print",
+  "Cyvorel workspace":
+    "Espacio de trabajo de Cyvorel",
+  "Invented example data":
+    "Datos de ejemplo inventados",
+  "Status":
+    "Estado",
+  "Open":
+    "Abierta",
+  "Trust work is scattered":
+    "El trabajo de confianza está disperso",
+  "Organisations manage quality, security, privacy, suppliers and AI governance across different records, teams and processes.":
+    "Las organizaciones gestionan la calidad, la seguridad, la privacidad, los proveedores y la gobernanza de la IA en registros, equipos y procesos distintos.",
+  "Cyvorel brings the work together":
+    "Cyvorel reúne el trabajo",
+  "The scattered records connect into one organised workspace where teams can manage their work.":
+    "Los registros dispersos se conectan en un espacio de trabajo ordenado donde los equipos gestionan su trabajo.",
+  "Evidence becomes a meaningful review":
+    "La evidencia se convierte en una revisión útil",
+  "A record is collected, reviewed and connected to a finding or decision.":
+    "Un registro se recoge, se revisa y se vincula a un hallazgo o una decisión.",
+  "AI helps. People decide.":
+    "La IA ayuda. Las personas deciden.",
+  "AI agents gather evidence, draft reviews and follow up on actions. People review and make decisions.":
+    "Los agentes de IA reúnen evidencia, redactan revisiones y hacen seguimiento de las acciones. Las personas revisan y deciden.",
+  "Everyone knows the next step":
+    "Todos conocen el siguiente paso",
+  "The finding has an owner, an action and a next check, so the work is clearer and more accountable.":
+    "El hallazgo tiene un responsable, una acción y una próxima comprobación, así el trabajo es más claro y las responsabilidades también.",
+  "One approach across different work areas":
+    "Un mismo enfoque para distintas áreas",
+  "The same approach supports quality, security, privacy, suppliers and AI governance.":
+    "El mismo enfoque sirve para la calidad, la seguridad, la privacidad, los proveedores y la gobernanza de la IA.",
+  "Get expert help when needed":
+    "Ayuda experta cuando la necesite",
+  "vCISO, vDPO and Managed Trust Assurance are advisory services alongside the platform.":
+    "vCISO, vDPO y Managed Trust Assurance son servicios de asesoramiento junto a la plataforma.",
+  "Start managing trust with clarity":
+    "Empiece a gestionar la confianza con claridad",
+  "Introduction":
+    "Introducción",
+  "Skip":
+    "Omitir",
+  "Pause":
+    "Pausar",
+  "Resume":
+    "Reanudar",
+  "AI agent":
+    "Agente de IA",
+  "Adviser":
+    "Asesor",
+  "Where is the latest supplier review? And who owns it?":
+    "¿Dónde está la última revisión del proveedor? ¿Y quién es el responsable?",
+  "Now our records meet in one place.":
+    "Ahora nuestros registros se reúnen en un solo lugar.",
+  "I drafted the review. One gap: no record shows the last access check.":
+    "He redactado la revisión. Falta algo: ningún registro muestra la última comprobación de accesos.",
+  "I have read the draft. I decide: add the gap to the plan.":
+    "He leído el borrador. Decido añadir la carencia al plan.",
+  "It has an owner and a due date, and we know what to check next.":
+    "Tiene responsable y fecha límite, y sabemos qué comprobar después.",
+  "The same steps help with quality, privacy, suppliers and AI governance too.":
+    "Los mismos pasos sirven también para la calidad, la privacidad, los proveedores y la gobernanza de la IA.",
+  "If you want a hand, we can work through it with you.":
+    "Si necesita ayuda, podemos revisarlo con usted.",
+  "Now we know what needs attention, and who takes it forward.":
+    "Ahora sabemos qué requiere atención y quién se encarga.",
 };
 export default dictionary;

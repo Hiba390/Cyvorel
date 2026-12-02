@@ -14,7 +14,7 @@ test('every visible string is translated into Spanish and Urdu', () => {
   };
   walk({ ...en });
   // Addresses, dates and internal ids are not text. These names stay as they are.
-  const fixed = ['Cyvorel', 'English', 'Español', 'اردو', 'TODO(owner):', 'request-access', 'sign-up'];
+  const fixed = ['Cyvorel', 'English', 'Español', 'اردو', 'request-access', 'sign-up'];
   const text = [...strings].filter(
     (s) => !/^[\/#]|^\d{4}-\d\d-\d\d$|^[a-z]+([A-Z][a-z]*)*$/.test(s) && !fixed.includes(s),
   );

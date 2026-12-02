@@ -11,6 +11,7 @@ import { c, locale, locales } from '../../i18n.ts';
 import { cn } from '../../lib/utils.ts';
 import { areaIcons } from '../site/area-icons.ts';
 import { SmartLink } from '../site/smart-link.tsx';
+import { FlipText } from './flip-links.tsx';
 
 export interface NavbarLink {
   label: string;
@@ -56,7 +57,7 @@ function LanguageMenu({ path, className }: { path: string; className?: string })
               aria-current={language.code === locale ? 'true' : undefined}
               className="flex px-3 py-2 text-(--ink) no-underline hover:text-(--brand) aria-[current=true]:underline"
             >
-              {language.name}
+              <FlipText text={language.name} />
             </a>
           </li>
         ))}

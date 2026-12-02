@@ -996,13 +996,41 @@ html.menu-open {
   gap: 0.25rem;
 }
 
-.todo {
-  display: inline-block;
-  border: 1px dashed color-mix(in srgb, var(--warn) 55%, var(--bg));
-  border-radius: 6px;
-  padding: 0.05rem 0.45rem;
-  font-size: 0.85rem;
-  color: var(--warn);
+/* Placeholders: a thin box with a plus where each pair of edges meets. */
+.placeholder {
+  --mark: var(--brand);
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 6px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.placeholder strong {
+  color: var(--brand);
+  font-size: 0.8rem;
+}
+.placeholder::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  --h: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--h) left 0 top 5px / 11px 1px,
+    var(--h) left 5px top 0 / 1px 11px,
+    var(--h) right 0 top 5px / 11px 1px,
+    var(--h) right 5px top 0 / 1px 11px,
+    var(--h) left 0 bottom 5px / 11px 1px,
+    var(--h) left 5px bottom 0 / 1px 11px,
+    var(--h) right 0 bottom 5px / 11px 1px,
+    var(--h) right 5px bottom 0 / 1px 11px;
+  background-repeat: no-repeat;
 }
 
 /* Boxed content: solutions, steps, roles and services share one card style. */
@@ -3681,4 +3709,1239 @@ body {
 .integrations dd {
   max-width: 60ch;
   color: var(--text-2);
+}
+
+/* ============================================================
+   ONE SHELL
+   The header, every page and the footer share the same two edges and fill the width.
+   ============================================================ */
+
+:root {
+  --side: clamp(0.5rem, 1.6vw, 2rem);
+  --shell: calc(100% - 2 * var(--side));
+}
+.site-header {
+  --container: var(--shell);
+}
+.frame,
+.is-page main,
+.footer-frame {
+  width: var(--shell);
+  max-width: none;
+  margin-inline: auto;
+}
+
+/* ---------- Home: hero ---------- */
+.is-home .hero h1 {
+  max-width: 11em;
+  margin: auto 0 0;
+  font-size: clamp(2.75rem, min(5.4vw, 10.5svh), 7.5rem);
+}
+.is-home .hero-actions-below {
+  margin: clamp(1.5rem, 4svh, 3rem) 0 auto;
+}
+.is-home .hero-actions-below .cta-row {
+  margin: 0;
+}
+.is-home .hero > .row:first-child > .cell:first-child {
+  padding-inline: clamp(1.25rem, 3.5vw, 3.5rem);
+}
+.is-home .hero-pane .cell {
+  padding: clamp(1.25rem, 2.6vw, 2.5rem) clamp(1.25rem, 3.5vw, 3.5rem);
+}
+.is-home .hero-pane .hero-support {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  font-size: clamp(1.1rem, 1.85vw, 2rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- Home: stacking cards ---------- */
+.is-home .record-head .icon-tile {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--brand);
+}
+
+/* ---------- Home: five kinds of work, with one number beside them ---------- */
+@media (min-width: 62rem) {
+  .has-3d.has-3d #solutions .solution-list[data-snap] {
+    grid-template-columns: minmax(0, 1fr);
+    width: 50%;
+  }
+  .has-3d.has-3d #solutions .solution-list[data-snap] > li {
+    grid-column: 1 / -1;
+    min-height: 46svh;
+    justify-content: center;
+    padding-inline: clamp(1.25rem, 3.5vw, 3.5rem);
+  }
+  .has-3d #solutions .solution .more {
+    margin-top: 0;
+    align-self: flex-start;
+  }
+  .has-3d #solutions .solution > .icon-tile {
+    align-self: flex-start;
+  }
+}
+
+/* ---------- Home: independent bodies note and shore waves ---------- */
+.is-home #advice .note {
+  width: 100%;
+  max-width: none;
+  padding: clamp(2rem, 4.5vw, 4.5rem) clamp(1.25rem, 3.5vw, 3.5rem);
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.9vw, 3rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+/* Dithered waves washing in and out, the full width of their row. */
+.shore-waves {
+  display: block;
+  width: 100%;
+  height: clamp(3rem, 5vw, 4.5rem);
+  color: var(--brand);
+  image-rendering: pixelated;
+}
+
+/* ---------- Home: who does what, four files that open ---------- */
+.role-files {
+  border-top: 1px dotted var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.role-files-head {
+  display: grid;
+  gap: 0.75rem 3rem;
+  padding: clamp(2rem, 4vw, 4rem) clamp(1.25rem, 3.5vw, 3.5rem);
+}
+.role-files .role-files-head h3 {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  letter-spacing: -0.03em;
+}
+.role-files .role-files-head p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text-2);
+}
+.role-files ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 clamp(0.75rem, 1.6vw, 1.5rem) clamp(0.75rem, 1.6vw, 1.5rem);
+  list-style: none;
+}
+/* A file: a folded corner, cut from the top. */
+.role-file {
+  --fold: 2.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1.25rem, 2.2vw, 2.25rem);
+  background: var(--wash);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.role-file::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: color-mix(in srgb, var(--brand) 30%, var(--bg));
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.role-files .role-file h4 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+  line-height: 1.25;
+}
+.role-file button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.role-file-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+.role-file.is-agent .role-file-icon {
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, var(--bg));
+  color: var(--text-2);
+}
+.role-files .role-file p {
+  max-width: 46ch;
+  margin: 1rem 0 0;
+  color: var(--text-2);
+}
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  .role-files ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62rem) {
+  .role-files-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .role-files ul {
+    display: flex;
+    height: 24rem;
+  }
+  .role-file {
+    flex: 1 1 0;
+    transition:
+      flex-grow 0.55s var(--ease-out),
+      background-color 0.3s var(--ease-out),
+      color 0.3s var(--ease-out);
+  }
+  .role-file.is-open {
+    flex-grow: 2.4;
+    background: var(--brand);
+    color: var(--bg);
+  }
+  .role-file.is-open::before {
+    background: color-mix(in srgb, var(--bg) 45%, var(--brand));
+  }
+  .role-file.is-open .role-file-icon {
+    background: var(--bg);
+    border-color: var(--bg);
+    color: var(--brand);
+  }
+  .role-files .role-file h4 {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .role-file button {
+    justify-content: space-between;
+  }
+  /* The text takes no room until its file opens. */
+  @media (scripting: enabled) {
+    .role-files .role-file p {
+      max-height: 0;
+      margin: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.25s var(--ease-out);
+    }
+    .role-files .role-file.is-open p {
+      max-height: 12rem;
+      margin-top: 1.25rem;
+      color: var(--bg);
+      opacity: 1;
+      transition: opacity 0.4s var(--ease-out) 0.2s;
+    }
+  }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 max(var(--side), env(safe-area-inset-bottom));
+  background: var(--bg);
+  font-size: 1rem;
+}
+.is-page .site-footer {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+.footer-frame {
+  border: 1px dotted var(--line);
+}
+.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.footer-columns > * {
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(1.25rem, 3.5vw, 3.5rem);
+  border-bottom: 1px dotted var(--line);
+}
+.footer-columns > * + * {
+  border-inline-start: 1px dotted var(--line);
+}
+.site-footer h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The same face, size and colour as the links inside the sections. */
+.site-footer li a {
+  display: inline-block;
+  padding-block: 0.3rem;
+  color: var(--brand);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s var(--ease-out);
+}
+.site-footer li a:hover {
+  color: var(--brand-dark);
+  text-decoration-color: currentColor;
+}
+.site-footer li .placeholder {
+  margin-block: 0.6rem;
+}
+.site-footer .footer-logo {
+  display: block;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2.5rem) clamp(0.5rem, 1.5vw, 1.5rem);
+  color: var(--ink);
+}
+/* The height follows the width, so the logo fills it on every screen. */
+.footer-wordmark {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 2;
+  font-family: var(--font-strong);
+}
+.footer-end {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem clamp(1.25rem, 3.5vw, 3.5rem);
+  border-top: 1px dotted var(--line);
+}
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.to-top svg {
+  transition: translate 0.25s var(--ease-out);
+}
+.to-top:hover {
+  color: var(--brand-dark);
+}
+.to-top:hover svg {
+  translate: 0 -3px;
+}
+@media (max-width: 39.99rem) {
+  .footer-columns > * + * {
+    border-inline-start: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-file,
+  .role-file p {
+    transition: none !important;
+  }
+}
+
+/* The hero fits one screen: the title area gives way to the full-width summary. */
+@media (min-width: 62rem) {
+  .is-home .hero {
+    height: calc(100svh - var(--nav-height));
+    min-height: 38rem;
+  }
+  .is-home .hero > .row:first-child {
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .is-home .hero h1 {
+    font-size: clamp(2.75rem, min(5.2vw, 9svh), 7.5rem);
+  }
+  .is-home .hero-pane .hero-support {
+    font-size: clamp(1.05rem, min(1.6vw, 2.9svh), 1.85rem);
+  }
+}
+.is-home .hero-actions-below {
+  align-self: stretch;
+}
+.is-home .hero .hero-actions-below .cta-row {
+  justify-content: flex-start;
+}
+/* The five areas share one height. */
+.has-3d.has-3d #solutions .solution-list[data-snap] {
+  grid-auto-rows: 1fr;
+}
+@media (min-width: 62rem) {
+  .has-3d.has-3d #solutions .solution-list[data-snap] > li {
+    min-height: 56svh;
+  }
+}
+.role-files {
+  font-family: var(--font-body);
+}
+.role-files h3,
+.role-files h4 {
+  font-family: var(--font-strong);
+}
+/* Phones: the number shows through the five areas, behind their text. */
+@media (max-width: 61.99rem) {
+  .has-3d.has-3d #solutions .solution-list[data-snap] > li {
+    min-height: 44svh;
+    justify-content: center;
+    background: transparent !important;
+  }
+  .has-3d.has-3d #solutions .solution.is-active {
+    background: color-mix(in srgb, var(--brand-tint) 55%, transparent) !important;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--brand) !important;
+  }
+  .has-3d.has-3d #solutions .solution.is-active :is(h3, p, .more) {
+    color: var(--ink);
+  }
+}
+/* The active area keeps a visible icon on phones. */
+@media (max-width: 61.99rem) {
+  .has-3d.has-3d #solutions .solution.is-active .icon-tile {
+    background: var(--brand);
+    color: var(--bg);
+  }
+}
+/* ---------- Links: letters roll up one after another ---------- */
+.flip-word {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.4;
+  /* Clips the waiting copy without moving the baseline. */
+  overflow: clip;
+  vertical-align: bottom;
+}
+.flip-letter {
+  position: relative;
+  display: inline-block;
+  transition: translate 0.3s ease-in-out;
+  transition-delay: calc(var(--step, 0) * 18ms);
+}
+.flip-letter::after {
+  /* Empty alternative text: the copy is decoration. */
+  content: attr(data-text) / '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.flip-letter[data-step='1'] {
+  --step: 1;
+}
+.flip-letter[data-step='2'] {
+  --step: 2;
+}
+.flip-letter[data-step='3'] {
+  --step: 3;
+}
+.flip-letter[data-step='4'] {
+  --step: 4;
+}
+.flip-letter[data-step='5'] {
+  --step: 5;
+}
+.flip-letter[data-step='6'] {
+  --step: 6;
+}
+.flip-letter[data-step='7'] {
+  --step: 7;
+}
+.flip-letter[data-step='8'] {
+  --step: 8;
+}
+.flip-letter[data-step='9'] {
+  --step: 9;
+}
+.flip-letter[data-step='10'] {
+  --step: 10;
+}
+.flip-letter[data-step='11'] {
+  --step: 11;
+}
+.flip-letter[data-step='12'] {
+  --step: 12;
+}
+.flip-letter[data-step='13'] {
+  --step: 13;
+}
+.flip-letter[data-step='14'] {
+  --step: 14;
+}
+.flip-letter[data-step='15'] {
+  --step: 15;
+}
+.flip-letter[data-step='16'] {
+  --step: 16;
+}
+.flip-letter[data-step='17'] {
+  --step: 17;
+}
+.flip-letter[data-step='18'] {
+  --step: 18;
+}
+.flip-letter[data-step='19'] {
+  --step: 19;
+}
+.flip-letter[data-step='20'] {
+  --step: 20;
+}
+.flip-letter[data-step='21'] {
+  --step: 21;
+}
+.flip-letter[data-step='22'] {
+  --step: 22;
+}
+.flip-letter[data-step='23'] {
+  --step: 23;
+}
+.flip-letter[data-step='24'] {
+  --step: 24;
+}
+@media (hover: hover) {
+  :is(a, button, summary):hover .flip-letter {
+    translate: 0 -100%;
+  }
+}
+:is(a, button, summary):focus-visible .flip-letter {
+  translate: 0 -100%;
+}
+/* Letters are separate boxes, so underlines are drawn under the whole label. */
+:is(.more, .record-links a, .contact a) .flip {
+  box-shadow: inset 0 -1px 0 currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-letter {
+    translate: none !important;
+    transition: none;
+  }
+}
+.flip-word.is-joined {
+  white-space: normal;
+}
+/* A text underline would show only between the words, so those links draw their own line. */
+a:has(.flip),
+.site-footer li a:has(.flip):hover {
+  text-decoration: none;
+}
+
+/* Home hero: the category line sits just above the headline, at the foot of its cell. */
+.is-home .hero .hero-category {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  margin: auto 0 0;
+  color: var(--brand);
+  font-family: var(--font-strong);
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  line-height: 1.45;
+}
+.is-home .hero .hero-category + h1 {
+  margin-top: 1rem;
+}
+
+/* ============================================================
+   THE OPENING STORY of the home page. It lies over the page,
+   under the menu bar, and plays by itself.
+   ============================================================ */
+
+html.story-open {
+  overflow: hidden;
+}
+.story-intro {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: 15;
+  overflow: hidden;
+  background: var(--bg);
+  transition:
+    opacity 0.85s var(--ease-out),
+    translate 0.85s var(--ease-out);
+}
+/* The story lifts away and the hero is there underneath. */
+.story-intro.is-leaving {
+  opacity: 0;
+  translate: 0 -2rem;
+  pointer-events: none;
+}
+.story-files {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.story-chapter {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s var(--ease-out),
+    visibility 0.6s;
+  pointer-events: none;
+}
+.story-chapter.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+.story-controls {
+  display: flex;
+  gap: 0.6rem;
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: max(1rem, 2vw);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Phones: the picture above, the note below, the buttons under both. */
+.story-area,
+.story-visual {
+  position: absolute;
+  inset-inline: 1rem;
+  top: 1rem;
+  height: calc(54% - 3rem);
+  pointer-events: none;
+}
+.story-visual {
+  display: grid;
+  place-items: center;
+}
+.story-note {
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 5.5rem;
+  max-height: calc(46% - 4rem);
+  overflow-y: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  translate: 0 1.5rem;
+  transition: translate 0.7s var(--ease-out);
+}
+.story-chapter.is-active .story-note {
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.story-note h1,
+.story-note h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.story-note p {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-2);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+}
+.story-note .story-hint,
+.story-note .story-small {
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+}
+.story-note .cta-row {
+  margin: 1.75rem 0 0;
+}
+.story-visual {
+  min-width: 0;
+}
+.story-visual ul,
+.story-visual ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story-visual p,
+.story-visual dl {
+  margin: 0;
+}
+
+/* Labels and cards */
+.story-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.story-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--brand);
+  background: var(--bg);
+  font-family: var(--font-strong);
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.story-chip.is-loose {
+  border: 1px dashed color-mix(in srgb, var(--ink) 45%, var(--bg));
+}
+.story-chip svg {
+  color: var(--brand);
+}
+.story-hub,
+.story-core {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  border: 1px solid var(--brand);
+  background: var(--bg);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--brand) 14%, transparent);
+  text-align: center;
+}
+.story-hub {
+  width: min(100%, 15rem);
+  min-height: 11rem;
+  padding: 1.5rem;
+}
+.story-card,
+.story-flow > li,
+.story-experts > li {
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--bg));
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+.story-card {
+  width: min(100%, 34rem);
+}
+.story-card-head {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--brand-tint);
+}
+.story-card-head span {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+.story-trail li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 1rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px dotted var(--line);
+}
+.story-trail span,
+.story-action dt {
+  color: var(--brand);
+  font-size: 0.82rem;
+  font-family: var(--font-strong);
+  font-weight: 600;
+}
+.story-trail p {
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+}
+.story-trail time {
+  grid-area: 1 / 2;
+  color: var(--text-2);
+  font-size: 0.82rem;
+}
+.story-action dl > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px dotted var(--line);
+  font-size: 0.95rem;
+}
+.story-open {
+  color: var(--warn);
+}
+.story-flow {
+  display: grid;
+  gap: 1.75rem;
+  width: 100%;
+}
+.story-flow > li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  font-size: 0.9rem;
+}
+.story-flow > li.is-agent {
+  border-style: dashed;
+}
+.story-flow > li.is-approved {
+  border: 2px solid var(--brand);
+}
+.story-flow > li + li::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 1.75rem;
+  height: 1.75rem;
+  border-inline-start: 2px solid var(--brand);
+}
+.story-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--brand);
+  color: var(--bg);
+}
+.story-experts {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 26rem);
+}
+.story-experts > li {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem;
+}
+.story-experts span {
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+
+.story-spots,
+.story-orbit {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* Placed from the left in every language, to match the files drawn behind. */
+.story-visual .story-spots > li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.story-visual .story-orbit > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.story-orbit line {
+  stroke: var(--brand);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  vector-effect: non-scaling-stroke;
+}
+.story-orbit .story-core {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  width: 7rem;
+  height: 7rem;
+}
+.story-chip svg {
+  flex: none;
+}
+.story-visual .story-experts {
+  margin-inline-start: auto;
+  width: min(78%, 26rem);
+}
+/* A line from the workflow to each adviser. */
+.story-experts > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: 100%;
+  top: 50%;
+  width: 14vw;
+  max-width: 11rem;
+  border-top: 1px dashed var(--brand);
+}
+.story-note h2 {
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  margin-bottom: 0.5rem;
+}
+.story-note p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.story-note .cta-row {
+  margin-top: 1rem;
+}
+
+@media (max-width: 61.99rem) {
+  .story-trail li,
+  .story-action dl > div {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .story-trail p {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .story-card-head {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+  }
+  .story-visual .story-flow {
+    gap: 0.75rem;
+  }
+  .story-visual .story-flow > li {
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+  }
+  .story-visual .story-flow > li + li::before {
+    height: 0.75rem;
+  }
+  .story-flow > li p,
+  .story-mark {
+    display: none;
+  }
+  .story-visual .story-experts {
+    gap: 0.4rem;
+    font-size: 0.82rem;
+  }
+  .story-visual .story-experts > li {
+    padding: 0.4rem 0.75rem;
+  }
+  .story-visual .story-chip {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.72rem;
+  }
+}
+/* Phones: area names wrap so they stay inside the screen, around a smaller centre. */
+@media (max-width: 39.99rem) {
+  .story-visual .story-orbit .story-spots > li {
+    max-width: 6.5rem;
+    white-space: normal;
+  }
+  .story-orbit .story-core {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}
+
+/* Wide screens: the note at the side, the picture across from it. */
+@media (min-width: 62rem) {
+  .story-area,
+  .story-visual {
+    inset-inline: 44% 4%;
+    top: 7%;
+    height: calc(86% - 3rem);
+  }
+  .story-note {
+    inset-inline: 3.5% auto;
+    top: 50%;
+    bottom: auto;
+    width: 36%;
+    max-height: 84%;
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+    translate: 0 calc(-50% + 1.5rem);
+  }
+  .story-chapter.is-active .story-note {
+    translate: 0 -50%;
+  }
+  .story-note h2 {
+    font-size: clamp(2rem, min(3.6vw, 6.5svh), 3.5rem);
+    margin-bottom: 1rem;
+  }
+  .story-note p {
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+  }
+  .story-visual .story-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .story-visual .story-flow > li + li::before {
+    top: 2.25rem;
+    bottom: auto;
+    inset-inline: auto 100%;
+    width: 1.75rem;
+    height: 0;
+    border: 0;
+    border-top: 2px solid var(--brand);
+  }
+}
+:root:lang(ur) .story-note h2 {
+  line-height: 1.8;
+}
+
+/* ---------- The story as a comic: a framed panel, captions, speech, a camera ---------- */
+.story-intro {
+  --comic-line: 3px solid var(--ink);
+  --comic-drop: 8px 8px 0 color-mix(in srgb, var(--brand) 55%, transparent);
+}
+:root[dir='rtl'] .story-intro {
+  --comic-drop: -8px 8px 0 color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+/* The panel, with a printed dot screen. */
+.story-panel {
+  position: absolute;
+  inset-inline: 0.5rem;
+  top: 0.5rem;
+  height: 54%;
+  border: var(--comic-line);
+  background: radial-gradient(color-mix(in srgb, var(--brand) 28%, transparent) 1px, transparent 1.6px)
+    0 0 / 11px 11px;
+  box-shadow: var(--comic-drop);
+}
+.story-files {
+  z-index: 0;
+}
+
+/* The camera, set frame by frame in story-files.ts. */
+.story-visual {
+  transform: perspective(1100px) translate(var(--cam-x, 0px), var(--cam-y, 0px))
+    rotateX(var(--cam-tilt, 0deg)) rotateY(var(--cam-turn, 0deg)) rotate(var(--cam-roll, 0deg))
+    scale(var(--cam-zoom, 1));
+}
+.story-area,
+.story-visual {
+  height: calc(54% - 7rem);
+}
+
+/* The narrator's caption box. */
+.story-chapter .story-note {
+  border: var(--comic-line);
+  background: var(--bg);
+  box-shadow: var(--comic-drop);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* A character in the corner of the panel, and what they say. */
+.story-dialogue {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  inset-inline: 1.1rem;
+  top: calc(54% - 5.25rem);
+  height: 5rem;
+}
+.story-dialogue figure {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+}
+.story-dialogue figcaption {
+  padding: 0 0.35rem;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-strong);
+  font-weight: 600;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.cast {
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+}
+.cast-face,
+.cast-body,
+.cast-hair,
+.cast-line {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cast-face {
+  fill: var(--bg);
+}
+.cast-body {
+  fill: var(--brand);
+}
+.cast-hair {
+  fill: var(--ink);
+}
+.cast-line {
+  fill: none;
+}
+.cast-eye {
+  fill: var(--ink);
+}
+.cast-agent .cast-face {
+  fill: var(--brand-tint);
+}
+.story-bubble {
+  position: relative;
+  align-self: center;
+  max-width: 30rem;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: var(--comic-line);
+  border-radius: 1.1rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-strong);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+/* The tail points to whoever is speaking. */
+.story-bubble::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -9px;
+  bottom: 0.85rem;
+  width: 12px;
+  height: 12px;
+  border-inline-start: var(--comic-line);
+  border-bottom: var(--comic-line);
+  background: var(--bg);
+  rotate: 45deg;
+}
+:root[dir='rtl'] .story-bubble::before {
+  rotate: -45deg;
+}
+.story-bubble,
+.story-dialogue figure {
+  opacity: 0;
+}
+
+/* The beats of a panel: the caption slides in, the speaker arrives, then speaks. */
+.story-chapter.is-active .story-dialogue figure {
+  animation: story-arrive 0.5s var(--ease-out) 0.7s forwards;
+}
+.story-chapter.is-active .story-bubble {
+  animation: story-speak 0.55s cubic-bezier(0.34, 1.5, 0.64, 1) 1.15s forwards;
+}
+@keyframes story-arrive {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes story-speak {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .story-experts li > span:not(.status) {
+    display: none;
+  }
+}
+
+@media (min-width: 62rem) {
+  .story-panel {
+    inset-inline: 43% 2.5%;
+    top: 3%;
+    height: calc(97% - 5.75rem);
+  }
+  .story-area,
+  .story-visual {
+    inset-inline: 46% 5%;
+    top: 7%;
+    height: calc(97% - 17rem);
+  }
+  .story-dialogue {
+    inset-inline: calc(43% + 1.5rem) 5%;
+    top: auto;
+    bottom: calc(3% + 6.25rem);
+    height: 6rem;
+  }
+  .cast {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .story-dialogue figcaption {
+    font-size: 0.75rem;
+  }
+  .story-bubble {
+    padding: 0.85rem 1.2rem;
+    font-size: 1.05rem;
+  }
+  .story-chapter .story-note {
+    rotate: -1deg;
+  }
+}
+/* The files stay inside the panel, and wide pictures keep a margin for the camera. */
+.story-intro .story-files {
+  clip-path: inset(0.7rem 0.7rem calc(46% - 0.3rem) 0.7rem);
+}
+@media (min-width: 62rem) {
+  .story-intro .story-files {
+    clip-path: inset(calc(3% + 3px) calc(2.5% + 3px) calc(5.75rem + 3px) calc(43% + 3px));
+  }
+  :root[dir='rtl'] .story-intro .story-files {
+    clip-path: inset(calc(3% + 3px) calc(43% + 3px) calc(5.75rem + 3px) calc(2.5% + 3px));
+  }
+  .story-visual .story-flow {
+    width: 92%;
+  }
+}
+/* Short wide screens: tighter cards, so the speaker keeps the foot of the panel. */
+@media (min-width: 62rem) and (max-height: 760px) {
+  .story-visual .story-experts {
+    gap: 0.5rem;
+  }
+  .story-visual .story-experts > li {
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+  }
+  .story-experts li > span:not(.status) {
+    display: none;
+  }
+  .story-trail li,
+  .story-action dl > div {
+    padding-block: 0.4rem;
+    font-size: 0.85rem;
+  }
+  .story-trail p {
+    font-size: 0.85rem;
+  }
+  .story-card-head {
+    padding-block: 0.5rem;
+  }
+  .story-area,
+  .story-visual {
+    top: 5%;
+    height: calc(97% - 15.5rem);
+  }
+}
+/* The workflow of files is drawn on the left in every language, so advisers sit right. */
+.story-intro .story-visual .story-experts {
+  margin-left: auto;
+  margin-right: 0;
+}
+.story-intro .story-experts > li::before {
+  left: auto;
+  right: 100%;
 }
