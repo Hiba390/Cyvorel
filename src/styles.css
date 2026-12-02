@@ -2404,8 +2404,12 @@ html.menu-open {
   color: var(--bg);
 }
 
+.is-home #solutions .icon-tile,
+.is-home #solutions .solution:hover > .icon-tile {
+  background: transparent;
+}
 .is-home #solutions .solution.is-active .icon-tile {
-  background: color-mix(in srgb, var(--bg) 18%, transparent);
+  background: transparent;
   color: var(--bg);
 }
 
@@ -2658,14 +2662,6 @@ body {
   min-height: 0;
 }
 
-.is-home .hero>.row:first-child>.cell:first-child {
-  border-right: 0;
-}
-
-.is-home .hero>.row:first-child>.hero-art::before {
-  content: none;
-}
-
 .is-home .hero-art {
   min-height: 0;
   min-width: 0;
@@ -2673,6 +2669,7 @@ body {
   height: 100%;
   padding: 8px;
   overflow: hidden;
+  perspective: 900px;
 }
 
 .is-home .hero-art .fallback-art {
@@ -2683,6 +2680,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: rotateX(4deg) rotateY(-6deg);
 }
 
 .is-home .hero-art .fallback-art svg {
