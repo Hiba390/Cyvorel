@@ -1,10 +1,9 @@
 // The whole site. Rendered to HTML at build time (render.tsx) and hydrated in the
 // browser (main.tsx).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import { pages } from './copy.ts';
 import { c } from './i18n.ts';
-import { mountScene } from './lib/scene-loader.ts';
 import { Footer } from './components/site/footer.tsx';
 import { RouteEffects } from './components/site/route-effects.tsx';
 import { SmoothScroll } from './components/site/smooth-scroll.tsx';
@@ -12,7 +11,7 @@ import { Navbar1 } from './components/ui/navbar-1.tsx';
 import { ContentPage, NotFound } from './pages/content.tsx';
 import { Home } from './pages/home.tsx';
 
-export const routes: string[] = ['/', '/home2/', ...Object.keys(pages)];
+export const routes: string[] = ['/', ...Object.keys(pages)];
 
 /** Closes the language list on outside clicks and on Escape. */
 function useLanguageMenu() {
@@ -72,14 +71,11 @@ export function App({ builtDate }: { builtDate: string }) {
   useLanguageMenu();
   useSpotlight();
 
-  const loaderCanvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => (loaderCanvas.current ? mountScene(loaderCanvas.current) : undefined), []);
-
   return (
-    <div className={path === '/' || path === '/home2/' ? 'site is-home' : 'site is-page'}>
+    <div className={path === '/' ? 'site is-home' : 'site is-page'}>
       {/* Loading screen, styled in styles.css. It stays mounted, so it never replays. */}
       <div className="loader" aria-hidden="true">
-        <canvas className="loader-scene" ref={loaderCanvas} aria-hidden="true" />
+        <img className="loader-logo" src="/cyvorel-logo.svg" alt="" width="56" height="50" />
         <div className="loader-bar" />
       </div>
       <a className="skip-link" href="#main">
@@ -91,8 +87,6 @@ export function App({ builtDate }: { builtDate: string }) {
       <div key={path} className={moved ? 'page-enter' : undefined}>
         <Routes>
           <Route path="/" element={<Home builtDate={builtDate} />} />
-          {/* The home page again, with the opening story played every time. */}
-          <Route path="/home2/" element={<Home builtDate={builtDate} replay />} />
           {Object.keys(c.pages).map((route) => (
             <Route key={route} path={route} element={<ContentPage path={route} />} />
           ))}

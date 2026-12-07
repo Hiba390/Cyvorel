@@ -243,6 +243,10 @@ const dictionary: Record<string, string> = {
     "Términos",
   "Agentic trust management: platform and advisory services":
     "Gestión de la confianza con agentes: plataforma y servicios de asesoramiento",
+  "Unify trust work. Own every decision.":
+    "Unifique el trabajo de confianza. Tome cada decisión.",
+  "Own every decision.":
+    "Tome cada decisión.",
   "Know what needs attention and who owns the next step.":
     "Sepa qué requiere atención y quién se ocupa del siguiente paso.",
   "and who owns the next step.":
@@ -253,12 +257,18 @@ const dictionary: Record<string, string> = {
     "Un vCISO es un director virtual de seguridad de la información. Un vDPO es un delegado virtual de protección de datos.",
   "The Cyvorel mark, a C and a y, drawn with many small file icons.":
     "El símbolo de Cyvorel, una C y una y, dibujado con muchos iconos pequeños de archivos.",
+  "Every review comes full circle":
+    "Cada revisión cierra el círculo",
   "A review cycle in six steps":
     "Un ciclo de revisión en seis pasos",
   "The cycle ends by checking the result, which shows what to do next.":
     "El ciclo termina comprobando el resultado, que indica qué hacer después.",
   "Key to the loop artwork":
     "Leyenda de la ilustración del ciclo",
+  "Purple card: work an agent prepared.":
+    "Tarjeta morada: trabajo preparado por un agente.",
+  "Blue card with a check mark: work a person approved.":
+    "Tarjeta azul con una marca: trabajo aprobado por una persona.",
   "An outlined node stands for work an agent prepared.":
     "Un nodo contorneado representa trabajo preparado por un agente.",
   "A solid node with a check mark stands for work a person approved.":
@@ -613,6 +623,10 @@ const dictionary: Record<string, string> = {
     "Saltar al contenido principal",
   "Back to Solutions":
     "Volver a Soluciones",
+  "Drag to rotate 3D":
+    "Arrastra para girar en 3D",
+  "Scroll to explore":
+    "Desplázate para explorar",
   "Back to top":
     "Volver arriba",
   "Cyvorel home":
@@ -735,5 +749,27 @@ const dictionary: Record<string, string> = {
     "Si necesita ayuda, podemos revisarlo con usted.",
   "Now we know what needs attention, and who takes it forward.":
     "Ahora sabemos qué requiere atención y quién se encarga.",
+  "Trust assurance platform":
+    "Plataforma de garantía de confianza",
+  "One platform for quality, security, privacy, supplier and AI governance work. Agents prepare the work. People decide.":
+    "Una plataforma para el trabajo de calidad, seguridad, privacidad, proveedores y gobernanza de la IA. Los agentes preparan el trabajo. Las personas deciden.",
+  "The Cyvorel mark, a C and a y, in three dimensions with five nodes around it: five areas of work.":
+    "La marca de Cyvorel, una C y una y, en tres dimensiones con cinco nodos alrededor: cinco áreas de trabajo.",
+  "Find the cause of repeat problems and check the fix worked.":
+    "Encuentre la causa de los problemas repetidos y compruebe que la solución funcionó.",
+  "Turn customer requirements into a plan with owners.":
+    "Convierta los requisitos de los clientes en un plan con responsables.",
+  "Review how personal data is used before it starts.":
+    "Revise cómo se usan los datos personales antes de empezar.",
+  "Review supplier documents and set the next check.":
+    "Revise los documentos del proveedor y fije la siguiente comprobación.",
+  "Register AI systems, assess risks and record oversight.":
+    "Registre los sistemas de IA, evalúe los riesgos y anote la supervisión.",
+  "Stage":
+    "Etapa",
+  "Choose an area":
+    "Elija un área",
+  "Trust work prepared by software, approved by people.":
+    "Trabajo de confianza preparado por software y aprobado por personas.",
 };
 export default dictionary;

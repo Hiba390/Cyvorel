@@ -243,6 +243,10 @@ const dictionary: Record<string, string> = {
     "شرائط",
   "Agentic trust management: platform and advisory services":
     "ایجنٹس پر مبنی اعتماد کا انتظام: پلیٹ فارم اور مشاورتی خدمات",
+  "Unify trust work. Own every decision.":
+    "اعتماد کے کام کو یکجا کریں۔ ہر فیصلہ اپنے ہاتھ میں رکھیں۔",
+  "Own every decision.":
+    "ہر فیصلہ اپنے ہاتھ میں رکھیں۔",
   "Know what needs attention and who owns the next step.":
     "جانیں کہ کس چیز پر توجہ درکار ہے اور اگلا قدم کس کے ذمے ہے۔",
   "and who owns the next step.":
@@ -253,12 +257,18 @@ const dictionary: Record<string, string> = {
     "vCISO سے مراد ورچوئل چیف انفارمیشن سکیورٹی آفیسر ہے۔ vDPO سے مراد ورچوئل ڈیٹا پروٹیکشن آفیسر ہے۔",
   "The Cyvorel mark, a C and a y, drawn with many small file icons.":
     "Cyvorel کا نشان، یعنی C اور y، جو بہت سے چھوٹے فائل آئیکنز سے بنا ہے۔",
+  "Every review comes full circle":
+    "ہر جائزہ اپنا چکر مکمل کرتا ہے",
   "A review cycle in six steps":
     "چھ مرحلوں پر مشتمل جائزے کا چکر",
   "The cycle ends by checking the result, which shows what to do next.":
     "چکر نتیجے کی جانچ پر ختم ہوتا ہے، جس سے معلوم ہوتا ہے کہ آگے کیا کرنا ہے۔",
   "Key to the loop artwork":
     "چکر کی تصویر کی کلید",
+  "Purple card: work an agent prepared.":
+    "جامنی کارڈ: ایجنٹ کا تیار کردہ کام۔",
+  "Blue card with a check mark: work a person approved.":
+    "نشان والا نیلا کارڈ: کسی شخص کا منظور کردہ کام۔",
   "An outlined node stands for work an agent prepared.":
     "خالی خاکے والا دائرہ ایجنٹ کا تیار کردہ کام ظاہر کرتا ہے۔",
   "A solid node with a check mark stands for work a person approved.":
@@ -613,6 +623,10 @@ const dictionary: Record<string, string> = {
     "اصل مواد پر جائیں",
   "Back to Solutions":
     "حل کے صفحے پر واپس",
+  "Drag to rotate 3D":
+    "تھری ڈی گھمانے کے لیے کھینچیں",
+  "Scroll to explore":
+    "مزید دیکھنے کے لیے اسکرول کریں",
   "Back to top":
     "اوپر واپس جائیں",
   "Cyvorel home":
@@ -735,5 +749,27 @@ const dictionary: Record<string, string> = {
     "اگر آپ مدد چاہیں تو ہم آپ کے ساتھ مل کر اس پر کام کر سکتے ہیں۔",
   "Now we know what needs attention, and who takes it forward.":
     "اب ہمیں معلوم ہے کہ کس چیز پر توجہ درکار ہے اور اسے آگے کون بڑھائے گا۔",
+  "Trust assurance platform":
+    "اعتماد کی یقین دہانی کا پلیٹ فارم",
+  "One platform for quality, security, privacy, supplier and AI governance work. Agents prepare the work. People decide.":
+    "معیار، سلامتی، رازداری، سپلائر اور اے آئی گورننس کے کام کے لیے ایک پلیٹ فارم۔ ایجنٹ کام تیار کرتے ہیں۔ فیصلہ لوگ کرتے ہیں۔",
+  "The Cyvorel mark, a C and a y, in three dimensions with five nodes around it: five areas of work.":
+    "Cyvorel کا نشان، C اور y، تین جہتوں میں، اس کے گرد پانچ نقطوں کے ساتھ: کام کے پانچ شعبے۔",
+  "Find the cause of repeat problems and check the fix worked.":
+    "بار بار آنے والے مسائل کی وجہ معلوم کریں اور دیکھیں کہ حل کارگر رہا یا نہیں۔",
+  "Turn customer requirements into a plan with owners.":
+    "صارف کے تقاضوں کو ذمہ داروں کے ساتھ ایک منصوبے میں بدلیں۔",
+  "Review how personal data is used before it starts.":
+    "شروع کرنے سے پہلے دیکھیں کہ ذاتی ڈیٹا کیسے استعمال ہوگا۔",
+  "Review supplier documents and set the next check.":
+    "سپلائر کے دستاویزات کا جائزہ لیں اور اگلی جانچ طے کریں۔",
+  "Register AI systems, assess risks and record oversight.":
+    "اے آئی نظاموں کا اندراج کریں، خطرات جانچیں اور نگرانی درج کریں۔",
+  "Stage":
+    "مرحلہ",
+  "Choose an area":
+    "ایک شعبہ منتخب کریں",
+  "Trust work prepared by software, approved by people.":
+    "اعتماد کا کام جو سافٹ ویئر تیار کرے اور لوگ منظور کریں۔",
 };
 export default dictionary;

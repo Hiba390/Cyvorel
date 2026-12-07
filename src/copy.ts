@@ -18,7 +18,10 @@ export const ui = {
   closeMenu: 'Close menu',
   language: 'Language',
   languageCurrent: 'EN',
-  darkTheme: 'Dark theme',
+  pause: 'Pause',
+  resume: 'Resume',
+  stage: 'Stage',
+  areaChoice: 'Choose an area',
   signIn: 'Sign in',
   asOf: 'as of',
   sample: 'Sample',
@@ -27,6 +30,8 @@ export const ui = {
   breadcrumbHome: 'Home',
   backToTop: 'Back to top',
   backToSolutions: 'Back to Solutions',
+  dragRotate: 'Drag to rotate 3D',
+  scrollExplore: 'Scroll to explore',
 };
 
 export const languages = [
@@ -51,9 +56,10 @@ export const statusText = {
   },
 };
 
-export const nav = [
+export const nav: { label: string; href: string; menu?: 'solutions' }[] = [
   { label: 'About', href: '/about/' },
-  { label: 'Solutions', href: '/solutions/' },
+  // Solutions has no page of its own: it opens a menu listing the five areas.
+  { label: 'Solutions', href: '', menu: 'solutions' },
   { label: 'How it works', href: '/how-it-works/' },
   { label: 'Integrations', href: '/integrations/' },
   { label: 'Resources', href: '/resources/' },
@@ -72,106 +78,26 @@ export const actions = {
   },
   explore: {
     label: 'Explore an example',
-    href: '/#example',
+    href: '/#how',
     note: 'The example uses a fictional organisation and invented data.',
   },
 };
 
-export const secondaryAction = { label: 'Explore an example', href: '/#example' };
+export const secondaryAction = { label: 'Explore an example', href: '/#how' };
 
 export const hero = {
-  category: 'Agentic trust management: platform and advisory services',
-  title: 'Know what needs attention and who owns the next step.',
-  /** The end of the title, shown in the brand colour. */
-  titleAccent: 'and who owns the next step.',
+  category: 'Trust assurance platform',
+  title: 'Unify trust work. Own every decision.',
+  /** The end of the title, shown on the second beat. */
+  titleAccent: 'Own every decision.',
   support:
-    'Manage quality, security, privacy, supplier and AI governance work in one platform. AI agents gather evidence, draft reviews and follow up on actions, your people make the decisions, and vCISO and vDPO advisers can help.',
+    'One platform for quality, security, privacy, supplier and AI governance work. Agents prepare the work. People decide.',
   terms:
     'A vCISO is a virtual chief information security officer. A vDPO is a virtual data protection officer.',
-  artAlt: 'The Cyvorel mark, a C and a y, drawn with many small file icons.',
+  artAlt: 'The Cyvorel mark, a C and a y, in three dimensions with five nodes around it: five areas of work.',
 };
 
 export const scene = {};
-
-/** The story that opens the home page. */
-export const story = {
-  workspace: 'Cyvorel workspace',
-  invented: 'Invented example data',
-  statusLabel: 'Status',
-  open: 'Open',
-  label: 'Introduction',
-  skip: 'Skip',
-  pause: 'Pause',
-  resume: 'Resume',
-  /** Short notes on the pictures, each joined to its place by a thin curved line. */
-  notes: {
-    separate: 'Separate records',
-    owners: 'Different owners',
-    together: 'One place for records',
-    collected: 'Collected',
-    drafted: 'Drafted by an agent',
-    decided: 'Decided by a person',
-    agentDrafts: 'Agent drafts',
-    personReviews: 'Person reviews',
-    recorded: 'Decision recorded',
-    owner: 'Named owner',
-    due: 'Due date set',
-    recheck: 'Checked again later',
-    samePath: 'Same steps in every area',
-  },
-  /** Who speaks in the story. */
-  cast: { team: 'Your team', agent: 'AI agent', adviser: 'Adviser' },
-  chapters: [
-    {
-      title: 'Trust work is scattered',
-      body: 'Organisations manage quality, security, privacy, suppliers and AI governance across different records, teams and processes.',
-      speaker: 'team',
-      line: 'Where is the latest supplier review? And who owns it?',
-    },
-    {
-      title: 'Cyvorel brings the work together',
-      body: 'The scattered records connect into one organised workspace where teams can manage their work.',
-      speaker: 'team',
-      line: 'Now our records meet in one place.',
-    },
-    {
-      title: 'Evidence becomes a meaningful review',
-      body: 'A record is collected, reviewed and connected to a finding or decision.',
-      speaker: 'agent',
-      line: 'I drafted the review. One gap: no record shows the last access check.',
-    },
-    {
-      title: 'AI helps. People decide.',
-      body: 'AI agents gather evidence, draft reviews and follow up on actions. People review and make decisions.',
-      speaker: 'team',
-      line: 'I have read the draft. I decide: add the gap to the plan.',
-    },
-    {
-      title: 'Everyone knows the next step',
-      body: 'The finding has an owner, an action and a next check, so the work is clearer and more accountable.',
-      speaker: 'team',
-      line: 'It has an owner and a due date, and we know what to check next.',
-    },
-    {
-      title: 'One approach across different work areas',
-      body: 'The same approach supports quality, security, privacy, suppliers and AI governance.',
-      speaker: 'agent',
-      line: 'The same steps help with quality, privacy, suppliers and AI governance too.',
-    },
-    {
-      title: 'Get expert help when needed',
-      body: 'vCISO, vDPO and Managed Trust Assurance are advisory services alongside the platform.',
-      speaker: 'adviser',
-      line: 'If you want a hand, we can work through it with you.',
-    },
-    {
-      title: 'Start managing trust with clarity',
-      body: 'Start with the work that needs attention, and agree who owns it.',
-      speaker: 'team',
-      line: 'Now we know what needs attention, and who takes it forward.',
-    },
-  ],
-};
 
 export const roles = {
   agent: 'Prepared by an agent',
@@ -358,6 +284,7 @@ export const solutions = {
   items: [
     {
       key: 'quality' as AreaKey,
+      short: 'Find the cause of repeat problems and check the fix worked.',
       title: 'Quality',
       href: '/solutions/quality/',
       example:
@@ -366,6 +293,7 @@ export const solutions = {
     },
     {
       key: 'security' as AreaKey,
+      short: 'Turn customer requirements into a plan with owners.',
       title: 'Security, with your vCISO',
       href: '/solutions/security/',
       example:
@@ -374,6 +302,7 @@ export const solutions = {
     },
     {
       key: 'privacy' as AreaKey,
+      short: 'Review how personal data is used before it starts.',
       title: 'Privacy, with your vDPO',
       href: '/solutions/privacy/',
       example:
@@ -382,6 +311,7 @@ export const solutions = {
     },
     {
       key: 'suppliers' as AreaKey,
+      short: 'Review supplier documents and set the next check.',
       title: 'Suppliers',
       href: '/solutions/suppliers/',
       example:
@@ -390,6 +320,7 @@ export const solutions = {
     },
     {
       key: 'ai' as AreaKey,
+      short: 'Register AI systems, assess risks and record oversight.',
       title: 'AI governance',
       href: '/solutions/ai-governance/',
       example:
@@ -400,11 +331,11 @@ export const solutions = {
 };
 
 export const how = {
-  title: 'A review cycle in six steps',
+  title: 'Every review comes full circle',
   intro: 'The cycle ends by checking the result, which shows what to do next.',
   legendLabel: 'Key to the loop artwork',
-  legendAgent: 'An outlined node stands for work an agent prepared.',
-  legendPerson: 'A solid node with a check mark stands for work a person approved.',
+  legendAgent: 'Purple card: work an agent prepared.',
+  legendPerson: 'Blue card with a check mark: work a person approved.',
   steps: [
     {
       title: 'Set the scope',
@@ -427,7 +358,7 @@ export const how = {
     {
       title: 'Assign actions',
       body: 'A person gives each action an owner and a due date. Agents follow up on actions that are overdue.',
-      roles: ['person', 'agent'] as const,
+      roles: ['agent', 'person'] as const,
       statuses: ['agentFollowUp'] as const,
     },
     {
@@ -547,12 +478,6 @@ export interface PageCopy {
 }
 
 export const pages: Record<string, PageCopy> = {
-  '/solutions/': {
-    heading: 'Solutions',
-    lead: 'Choose the area where work needs attention.',
-    sections: [],
-    next: 'primary',
-  },
   '/solutions/quality/': {
     heading: 'Quality management',
     lead: solutions.items[0].example,
@@ -716,7 +641,7 @@ export const pages: Record<string, PageCopy> = {
         ],
       },
     ],
-    next: { label: 'Explore an example', href: '/#example', text: 'See one review from record to next check.' },
+    next: { label: 'Explore an example', href: '/#how', text: 'See one review from record to next check.' },
   },
   '/about/': {
     heading: 'About',
@@ -805,7 +730,7 @@ export const pages: Record<string, PageCopy> = {
         ],
       },
     ],
-    next: { label: 'Explore an example', href: '/#example', text: 'While you wait, see one review from record to next check.' },
+    next: { label: 'Explore an example', href: '/#how', text: 'While you wait, see one review from record to next check.' },
   },
   '/sign-up/': {
     heading: 'Set up your workspace',
@@ -827,6 +752,7 @@ export const pages: Record<string, PageCopy> = {
 
 /** Section headings and introductions of the About page. */
 export const about = {
+  headline: 'Trust work prepared by software, approved by people.',
   areasTitle: 'What Cyvorel helps you manage',
   areasIntro: 'Each area has a named owner, a review and a next step.',
   peopleTitle: 'People stay accountable',

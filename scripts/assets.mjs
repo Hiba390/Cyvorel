@@ -14,6 +14,31 @@ const fonts = {
 };
 
 mkdirSync(path('public/static/fonts'), { recursive: true });
+
+// Inter & Plus Jakarta Sans, one variable file per script range.
+for (const file of ['inter-latin-wght-normal.woff2', 'inter-latin-ext-wght-normal.woff2']) {
+  copyFileSync(
+    path(`node_modules/@fontsource-variable/inter/files/${file}`),
+    path(`public/static/fonts/${file}`),
+  );
+}
+copyFileSync(
+  path('node_modules/@fontsource-variable/inter/LICENSE'),
+  path('public/static/fonts/inter-LICENSE.txt'),
+);
+for (const file of [
+  'plus-jakarta-sans-latin-wght-normal.woff2',
+  'plus-jakarta-sans-latin-ext-wght-normal.woff2',
+]) {
+  copyFileSync(
+    path(`node_modules/@fontsource-variable/plus-jakarta-sans/files/${file}`),
+    path(`public/static/fonts/${file}`),
+  );
+}
+copyFileSync(
+  path('node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE'),
+  path('public/static/fonts/plus-jakarta-sans-LICENSE.txt'),
+);
 for (const [family, files] of Object.entries(fonts)) {
   for (const file of files) {
     copyFileSync(

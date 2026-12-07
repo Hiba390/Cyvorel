@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
-import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
-import { NavigationMenu } from 'radix-ui';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useLocation } from 'react-router';
 import { LAUNCH_MODE, SIGN_IN_URL } from '../../config.ts';
 import { c, locale, locales } from '../../i18n.ts';
@@ -16,6 +15,8 @@ import { FlipText } from './flip-links.tsx';
 export interface NavbarLink {
   label: string;
   href: string;
+  /** A link that opens a menu of the five solution areas instead of a page. */
+  menu?: 'solutions';
 }
 
 export interface NavbarProps {
@@ -27,14 +28,11 @@ export interface NavbarProps {
   logoSrc?: string;
 }
 
-const isCurrent = (path: string, href: string) =>
-  path === href || (href === '/solutions/' && path.startsWith('/solutions/'));
+const isCurrent = (path: string, href: string) => path === href;
 
-const linkClass =
-  'inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-(--ink) no-underline transition-colors hover:text-(--text-2)';
+const linkClass = 'nav-text-link';
 
-const ctaClass =
-  'inline-flex items-center justify-center whitespace-nowrap rounded bg-(--brand) text-(--bg) no-underline transition-colors hover:bg-(--brand-dark) hover:text-(--bg)';
+const ctaClass = 'nav-cta-pill';
 
 /** Each language has its own address, so choosing one loads that page. */
 function LanguageMenu({ path, className }: { path: string; className?: string }) {
@@ -66,58 +64,35 @@ function LanguageMenu({ path, className }: { path: string; className?: string })
   );
 }
 
-/** Switches between light and dark. public/theme.js applies the choice before paint. */
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const read = () => setDark(document.documentElement.dataset.theme === 'dark');
-    read();
-    addEventListener('themechange', read);
-    return () => removeEventListener('themechange', read);
-  }, []);
-  const toggle = () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem('cy-theme', next);
-    } catch {
-      // Storage is blocked: the choice lasts until the next page load.
-    }
-    dispatchEvent(new Event('themechange'));
-  };
+/** The main links. Solutions is a button that opens a menu listing the five areas. */
+function DesktopNav({
+  links,
+  path,
+  open,
+  onToggle,
+}: {
+  links: NavbarLink[];
+  path: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <button
-      type="button"
-      className="theme-toggle flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-(--ink)"
-      aria-label={c.ui.darkTheme}
-      title={c.ui.darkTheme}
-      aria-pressed={dark}
-      onClick={toggle}
-    >
-      <Moon className="icon-moon h-5 w-5" aria-hidden="true" />
-      <Sun className="icon-sun h-5 w-5" aria-hidden="true" />
-    </button>
-  );
-}
-
-/** The main links. Solutions also opens a list of its five areas. */
-function DesktopNav({ links, path }: { links: NavbarLink[]; path: string }) {
-  const { solutions, ui } = c;
-  const [menu, setMenu] = useState('');
-  const { key } = useLocation();
-  useEffect(() => setMenu(''), [key]);
-
-  return (
-    <NavigationMenu.Root
-      className="nav-menu hidden lg:block"
-      aria-label={ui.mainNav}
-      value={menu}
-      onValueChange={setMenu}
-    >
-      <NavigationMenu.List className="nav-list">
-        {links.map((item) => {
-          const link = (
-            <NavigationMenu.Link asChild active={isCurrent(path, item.href)}>
+    <nav className="nav-menu hidden lg:block" aria-label={c.ui.mainNav}>
+      <ul className="nav-list">
+        {links.map((item) => (
+          <li key={item.label}>
+            {item.menu ? (
+              <button
+                type="button"
+                className={cn(linkClass, 'nav-link nav-menu-button')}
+                aria-expanded={open}
+                aria-controls="solutions-menu"
+                onClick={onToggle}
+              >
+                {item.label}
+                <ChevronDown className="nav-chevron h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
               <SmartLink
                 href={item.href}
                 aria-current={isCurrent(path, item.href) ? 'page' : undefined}
@@ -125,41 +100,49 @@ function DesktopNav({ links, path }: { links: NavbarLink[]; path: string }) {
               >
                 {item.label}
               </SmartLink>
-            </NavigationMenu.Link>
-          );
-          if (item.href !== '/solutions/') {
-            return <NavigationMenu.Item key={item.href}>{link}</NavigationMenu.Item>;
-          }
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** The Solutions menu: pick one of the five areas. */
+function SolutionsMenu({ open, path, onClose }: { open: boolean; path: string; onClose: () => void }) {
+  const { solutions } = c;
+  const label = c.nav.find((item) => item.menu)?.label ?? solutions.title;
+  return (
+    <div id="solutions-menu" className="mega" hidden={!open}>
+      <div className="mega-side">
+        <p className="mega-title">{label}</p>
+        <p className="mega-lead">{solutions.intro}</p>
+      </div>
+      <ul className="mega-grid">
+        {solutions.items.map((area) => {
+          const Icon = areaIcons[area.key];
           return (
-            <NavigationMenu.Item key={item.href} value="solutions" className="nav-item-menu">
-              {link}
-              <NavigationMenu.Trigger className="nav-trigger" aria-label={ui.areasMenu}>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nav-dropdown">
-                <ul>
-                  {solutions.items.map((area) => {
-                    const Icon = areaIcons[area.key];
-                    return (
-                      <li key={area.href}>
-                        <NavigationMenu.Link asChild active={path === area.href}>
-                          <SmartLink href={area.href}>
-                            <span className="icon-tile">
-                              <Icon size={18} aria-hidden="true" />
-                            </span>
-                            {area.title}
-                          </SmartLink>
-                        </NavigationMenu.Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </NavigationMenu.Content>
-            </NavigationMenu.Item>
+            <li key={area.href}>
+              <SmartLink
+                href={area.href}
+                className="mega-link"
+                data-area={area.key}
+                aria-current={path === area.href ? 'page' : undefined}
+                onClick={onClose}
+              >
+                <span className="icon-tile">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <span className="mega-text">
+                  <strong>{area.title.split(',')[0]}</strong>
+                  <span>{area.short}</span>
+                </span>
+              </SmartLink>
+            </li>
           );
         })}
-      </NavigationMenu.List>
-    </NavigationMenu.Root>
+      </ul>
+    </div>
   );
 }
 
@@ -171,10 +154,29 @@ const Navbar1 = ({
   logoSrc = '/cyvorel-logo.svg',
 }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [areasOpen, setAreasOpen] = useState(false);
+  const { key: routeKey } = useLocation();
+  const bar = useRef<HTMLDivElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
 
   const toggleMenu = () => setIsOpen((open) => !open);
+
+  // The Solutions menu closes on a new page, on Escape, and on a click anywhere outside it.
+  useEffect(() => setAreasOpen(false), [routeKey]);
+  useEffect(() => {
+    if (!areasOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setAreasOpen(false);
+    const onDown = (event: PointerEvent) => {
+      if (!bar.current?.contains(event.target as Node)) setAreasOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [areasOpen]);
   const { brand, solutions, ui } = c;
 
   // While the menu covers the page: hold the page still, keep focus inside, close on Escape.
@@ -217,7 +219,7 @@ const Navbar1 = ({
     // LazyMotion loads only the animation features used here, which keeps the script small.
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div className="mx-auto flex w-(--container) flex-col">
+        <div ref={bar} className="relative mx-auto flex w-(--container) flex-col">
           <div className="nav-bar relative z-10 flex w-full items-center gap-x-1 ps-2 sm:gap-x-3 sm:ps-4">
             <div className="flex items-center">
               <m.div className="lg:me-5" whileHover={{ rotate: 10 }} transition={{ duration: 0.3 }}>
@@ -232,12 +234,16 @@ const Navbar1 = ({
             </div>
 
             {/* Desktop Navigation */}
-            <DesktopNav links={links} path={path} />
+            <DesktopNav
+              links={links}
+              path={path}
+              open={areasOpen}
+              onToggle={() => setAreasOpen((open) => !open)}
+            />
 
             {/* Language, Sign in and the primary action stay visible */}
             <div className="nav-actions ms-auto flex items-center gap-2 self-stretch lg:gap-4">
               <LanguageMenu path={path} className="hidden lg:block" />
-              <ThemeToggle />
               <SmartLink href={signIn.href} className={linkClass}>
                 {signIn.label}
               </SmartLink>
@@ -263,6 +269,8 @@ const Navbar1 = ({
               <Menu className="h-6 w-6 text-(--ink)" aria-hidden="true" />
             </m.button>
           </div>
+
+          <SolutionsMenu open={areasOpen} path={path} onClose={() => setAreasOpen(false)} />
 
           {/* Mobile Menu Overlay */}
           <AnimatePresence>
@@ -295,21 +303,25 @@ const Navbar1 = ({
                   <nav className="flex flex-col gap-4" aria-label={ui.mainNav}>
                     {[...links, signIn].map((item, i) => (
                       <m.div
-                        key={item.href}
+                        key={item.label}
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.1 + 0.1 }}
                         exit={{ opacity: 0, x: 20 }}
                       >
-                        <SmartLink
-                          href={item.href}
-                          aria-current={isCurrent(path, item.href) ? 'page' : undefined}
-                          className={cn(linkClass, 'text-base')}
-                          onClick={toggleMenu}
-                        >
-                          {item.label}
-                        </SmartLink>
-                        {item.href === '/solutions/' ? (
+                        {item.menu ? (
+                          <span className={cn(linkClass, 'text-base')}>{item.label}</span>
+                        ) : (
+                          <SmartLink
+                            href={item.href}
+                            aria-current={isCurrent(path, item.href) ? 'page' : undefined}
+                            className={cn(linkClass, 'text-base')}
+                            onClick={toggleMenu}
+                          >
+                            {item.label}
+                          </SmartLink>
+                        )}
+                        {item.menu ? (
                           <ul className="mobile-areas">
                             {solutions.items.map((area) => (
                               <li key={area.href}>
@@ -356,11 +368,19 @@ const Navbar1 = ({
               className="flex flex-wrap justify-center gap-4 pt-2 lg:hidden"
               aria-label={brand.name}
             >
-              {links.map((item) => (
-                <SmartLink key={item.href} href={item.href} className={linkClass}>
-                  {item.label}
-                </SmartLink>
-              ))}
+              {links.flatMap((item) =>
+                item.menu
+                  ? solutions.items.map((area) => (
+                      <SmartLink key={area.href} href={area.href} className={linkClass}>
+                        {area.title}
+                      </SmartLink>
+                    ))
+                  : [
+                      <SmartLink key={item.href} href={item.href} className={linkClass}>
+                        {item.label}
+                      </SmartLink>,
+                    ],
+              )}
             </nav>
           </noscript>
         </div>

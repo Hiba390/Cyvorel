@@ -1,408 +1,626 @@
-// The 3D layer of the home page: the mark made of file icons, which falls into the ring
-// of five numbers beside the five areas of work. A design prototype, with no real data.
+// The 3D layer: the extruded gradient Cyvorel mark, gliding smoothly across the
+// slots marked data-orb="..." and freely rotatable 360 degrees by dragging.
 import {
   Color,
+  DirectionalLight,
+  DoubleSide,
+  ExtrudeGeometry,
+  Group,
+  HemisphereLight,
   InstancedMesh,
   Mesh,
+  MeshStandardMaterial,
+  Object3D,
   PerspectiveCamera,
   Scene,
+  Shape,
+  ShaderMaterial,
+  Vector3,
   WebGLRenderer,
-  type BufferGeometry,
-  type Material,
 } from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createLogoHero } from './logo-hero.ts';
-import { readTheme } from './theme.ts';
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import logoSvg from './logo-mark.svg?raw';
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
-  /** Reduced motion: render one composed frame, with no animation or camera travel. */
+  /** Reduced motion: draw one calm frame and redraw only when the page is resized. */
   still: boolean;
-  /** Start with the mark already assembled, as when the colours change. */
-  settled?: boolean;
+  /** Skip the opening assembly (used when the scene is rebuilt). */
+  settled: boolean;
   onLost: () => void;
 }
 
 export interface SceneHandle {
-  /** `keepContext` leaves the canvas usable for a new scene. */
-  dispose(options?: { keepContext?: boolean }): void;
+  dispose: (options?: { keepContext?: boolean }) => void;
 }
 
-const FOV = 35;
-const DISTANCE = 12;
-const HALF_TAN = Math.tan(((FOV / 2) * Math.PI) / 180);
-/** Scroll progress range owned by each `data-scene` block. */
-const RANGES: Record<string, [number, number]> = {
-  hero: [0, 0.2],
-  example: [0.2, 0.4],
-  solutions: [0.4, 0.6],
-  how: [0.6, 0.85],
-  end: [0.85, 1],
-};
-/** Camera keyframes: progress, distance, height. */
-const CAMERA: [number, number, number][] = [
-  [0, 12, 0],
-  [0.3, 11.4, 0.15],
-  [0.5, 12.4, 0],
-  [0.72, 12, 0],
-  [0.85, 12.2, 0],
-  [1, 16, 0],
-];
+/** Half-extent of the scaled 3D mark in world units. */
+const EXTENT = 1.28;
 
-const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (from: number, to: number, v: number) => {
-  const t = clamp((v - from) / (to - from));
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+const coreVertex = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying vec3 vPos;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vView = normalize(-mv.xyz);
+    vPos = position;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+// A glossy Stripe-inspired mesh gradient solid (blurple -> violet -> coral -> amber),
+// lit from front and back so full 360-degree Sketchfab-style orbiting looks clean from any side.
+const coreFragment = /* glsl */ `
+  uniform float uTime;
+  uniform float uPulse;
+  uniform float uBreak;
+  uniform vec3 uA;
+  uniform vec3 uB;
+  uniform vec3 uC;
+  uniform vec3 uD;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying vec3 vPos;
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+  float vnoise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+      f.z);
+  }
+  void main() {
+    // The mark crumbles away as uBreak rises from 0 to 1.
+    float grain = vnoise(vPos * 5.0) * 0.65 + vnoise(vPos * 11.0) * 0.35;
+    float cut = uBreak * 1.25 - 0.12;
+    if (grain < cut) discard;
+    vec3 n = normalize(vNormal);
+    vec3 v = normalize(vView);
+    // Flowing diagonal mesh gradient matching Stripe's hero palette (bottom-left to top-right).
+    float wave = 0.08 * sin(vPos.y * 2.2 - uTime * 0.55) + 0.06 * cos(vPos.x * 2.0 + uTime * 0.45);
+    float g = clamp(vPos.x * 0.42 - vPos.y * 0.34 + 0.5 + wave, 0.0, 1.0);
+    vec3 base = mix(uA, uB, smoothstep(0.0, 0.38, g));
+    base = mix(base, uC, smoothstep(0.35, 0.74, g));
+    base = mix(base, uD, smoothstep(0.7, 1.0, g));
+    vec3 lightFront = normalize(vec3(-0.45, 0.7, 0.8));
+    vec3 lightBack = normalize(vec3(0.55, -0.35, -0.75));
+    float wrapFront = dot(n, lightFront) * 0.5 + 0.5;
+    float wrapBack = dot(n, lightBack) * 0.5 + 0.5;
+    float wrap = max(wrapFront, wrapBack * 0.85);
+    vec3 col = base * (0.7 + 0.48 * wrap);
+    float specFront = pow(max(dot(n, normalize(lightFront + v)), 0.0), 42.0) * 0.68;
+    float specBack = pow(max(dot(n, normalize(lightBack + v)), 0.0), 34.0) * 0.42;
+    col += specFront + specBack;
+    float fres = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 2.4);
+    col = mix(col, vec3(1.0, 0.94, 0.96), fres * 0.42);
+    col += uPulse * 0.2;
+    // A bright, hot edge along every break.
+    float edge = 1.0 - smoothstep(cut, cut + 0.08, grain);
+    col = mix(col, vec3(1.0, 0.82, 0.62), edge * step(0.001, uBreak));
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+/** The logo's vector shapes, pushed out into a bevelled solid, centred and sized to 2.3. */
+function markGeometry() {
+  const shapes = new SVGLoader()
+    .parse(logoSvg)
+    .paths.flatMap((path) => path.toShapes());
+  const geometry = new ExtrudeGeometry(shapes, {
+    depth: 46,
+    bevelEnabled: true,
+    bevelThickness: 14,
+    bevelSize: 9,
+    bevelSegments: 5,
+    curveSegments: 20,
+  });
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox!;
+  const centre = box.getCenter(new Vector3());
+  geometry.translate(-centre.x, -centre.y, -centre.z);
+  const size = box.getSize(new Vector3());
+  geometry.scale(2.5 / Math.max(size.x, size.y), 2.5 / Math.max(size.x, size.y), 2.5 / Math.max(size.x, size.y));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Random points inside the logo's silhouette, in the same units as the extruded mark. */
+function sampleMark(count: number, random: () => number): Vector3[] {
+  const W = 439;
+  const H = 387;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#000';
+  for (const [, d] of logoSvg.matchAll(/<path[^>]*\sd="([^"]+)"/g)) ctx.fill(new Path2D(d));
+  for (const [, points] of logoSvg.matchAll(/<polygon[^>]*\spoints="([^"]+)"/g)) {
+    ctx.fill(new Path2D(`M${points.trim().replace(/\s+/g, ' ').replace(/ /g, ' L')}Z`));
+  }
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const inside: [number, number][] = [];
+  let minX = W, maxX = 0, minY = H, maxY = 0;
+  for (let y = 0; y < H; y += 3) {
+    for (let x = 0; x < W; x += 3) {
+      if (data[(y * W + x) * 4 + 3] > 128) {
+        inside.push([x, y]);
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+    }
+  }
+  const k = 2.5 / Math.max(maxX - minX, maxY - minY);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return Array.from({ length: count }, () => {
+    const [x, y] = inside[Math.floor(random() * inside.length)];
+    return new Vector3((x - cx) * k, -(y - cy) * k, (random() - 0.5) * 0.2);
+  });
+}
+
+/** A small file-shaped chip with a folded corner. */
+function chipGeometry() {
+  const w = 0.8, h = 1, f = 0.3;
+  const shape = new Shape();
+  shape.moveTo(-w / 2, -h / 2);
+  shape.lineTo(w / 2, -h / 2);
+  shape.lineTo(w / 2, h / 2 - f);
+  shape.lineTo(w / 2 - f, h / 2);
+  shape.lineTo(-w / 2, h / 2);
+  shape.closePath();
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: 0.1,
+    bevelEnabled: true,
+    bevelThickness: 0.035,
+    bevelSize: 0.035,
+    bevelSegments: 2,
+  });
+  geometry.translate(0, 0, -0.05);
+  return geometry;
+}
+
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
 export function createScene({ canvas, still, settled, onLost }: SceneOptions): SceneHandle {
-  const theme = readTheme();
-  const small = matchMedia('(max-width: 61.99rem)').matches;
-  const cleanups: (() => void)[] = [];
-
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: 'default',
-  });
-  let pixelRatio = Math.min(devicePixelRatio, small ? 1.5 : 2);
-  renderer.setPixelRatio(pixelRatio);
-  // Transparent, so the page background shows through in either theme.
-  renderer.setClearColor(new Color(theme.bg), 0);
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  const pixelRatio = () => Math.min(devicePixelRatio || 1, 1.75);
+  renderer.setPixelRatio(pixelRatio());
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
+  const camera = new PerspectiveCamera(32, 1, 0.1, 60);
+  camera.position.set(0, 0, 14);
+  const FOV = (camera.fov * Math.PI) / 180;
 
-  // ---------- Hero: the mark made of file icons ----------
-  const hero = createLogoHero(theme, small);
-  scene.add(hero.group);
-  const art = document.querySelector<HTMLElement>('[data-art]');
-  /** The artwork's box in canvas pixels. `top` ignores scrolling. */
-  const box = { x: 0, top: 0, width: 0, height: 0, canvasWidth: 1, canvasHeight: 1 };
-  /** Seconds of the assembling animation. A still frame shows the finished mark. */
-  let intro = still || settled ? 10 : 0;
+  scene.add(new HemisphereLight(0xffffff, 0xd8dce6, 1.15));
+  const key = new DirectionalLight(0xffffff, 1.35);
+  key.position.set(-3, 5, 6);
+  scene.add(key);
+  const rim = new DirectionalLight(0xe6ebf5, 0.85);
+  rim.position.set(4, -3, -6);
+  scene.add(rim);
 
-  // ---------- Layout ----------
-  /** Where the numbers stand: across from the five areas, in world units. */
-  const view = { focus: 0, radius: 2 };
+  // ---- The 3D mark -------------------------------------------------------
+  const orb = new Group();
+  scene.add(orb);
 
-  function layout() {
-    const width = canvas.clientWidth || innerWidth;
-    const height = canvas.clientHeight || innerHeight;
+  const coreMaterial = new ShaderMaterial({
+    vertexShader: coreVertex,
+    fragmentShader: coreFragment,
+    transparent: true,
+    side: DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uPulse: { value: 0 },
+      uBreak: { value: 0 },
+      uA: { value: new Color('#533afd') },
+      uB: { value: new Color('#a960ee') },
+      uC: { value: new Color('#ff4b45') },
+      uD: { value: new Color('#ffcb57') },
+    },
+  });
+  // The mark. The SVG's y axis points down, so the mesh is turned over to stand upright.
+  const core = new Mesh(markGeometry(), coreMaterial);
+  core.rotation.x = Math.PI;
+  orb.add(core);
+
+  // ---- Debris: file chips that break away from the mark ------------------
+  const CHIPS = 96;
+  const rng = (() => {
+    let seed = 11;
+    return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  })();
+  const homes = sampleMark(CHIPS, rng);
+  const chipMesh = new InstancedMesh(
+    chipGeometry(),
+    new MeshStandardMaterial({ roughness: 0.35, metalness: 0.05 }),
+    CHIPS,
+  );
+  chipMesh.visible = false;
+  chipMesh.frustumCulled = false;
+  scene.add(chipMesh);
+  // The accent colour of each area card: quality, security, privacy, suppliers, AI governance.
+  const areaColours = ['#533afd', '#a960ee', '#ff4b45', '#ffcb57', '#f97316'].map((hex) => new Color(hex));
+  const chips = homes.map((home, i) => {
+    // Same position-to-colour rule as the mark's own gradient shader, so a piece has the colour
+    // of the part of the logo it broke from.
+    const g = Math.max(0, Math.min(1, home.x * 0.42 - home.y * 0.34 + 0.5));
+    const colour = new Color(coreMaterial.uniforms.uA.value)
+      .lerp(new Color(coreMaterial.uniforms.uB.value), smooth(0, 0.38, g))
+      .lerp(new Color(coreMaterial.uniforms.uC.value), smooth(0.35, 0.74, g))
+      .lerp(new Color(coreMaterial.uniforms.uD.value), smooth(0.7, 1, g))
+      ;
+    // Each piece flies to the area card whose colour is closest to its own.
+    let card = 0;
+    let nearest = Infinity;
+    areaColours.forEach((area, k) => {
+      const d = (colour.r - area.r) ** 2 + (colour.g - area.g) ** 2 + (colour.b - area.b) ** 2;
+      if (d < nearest) {
+        nearest = d;
+        card = k;
+      }
+    });
+    colour.lerp(new Color('#ffffff'), 0.1 + rng() * 0.14);
+    chipMesh.setColorAt(i, colour);
+    // Spread over the whole circle, so pieces reach the top, the sides and the bottom.
+    const angle = ((i + rng() * 0.8) / CHIPS) * Math.PI * 2;
+    return {
+      home,
+      card,
+      scatter: [rng() - 0.5, rng() - 0.5] as const,
+      delay: rng() * 0.4,
+      angle,
+      reachX: 0.5 + rng() * 0.55,
+      reachY: 0.55 + rng() * 0.55,
+      curve: (rng() - 0.5) * 0.8,
+      spin: new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).multiplyScalar(9),
+      px: 16 + rng() * 22,
+    };
+  });
+  const dummy = new Object3D();
+  const world = new Vector3();
+
+  // ---- Page-driven state -------------------------------------------------
+  let width = 1;
+  let height = 1;
+  const resize = () => {
+    width = innerWidth;
+    height = innerHeight;
+    renderer.setPixelRatio(pixelRatio());
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    if (still) frame(0, true);
+  };
 
-    if (art) {
-      const area = art.getBoundingClientRect();
-      const origin = canvas.getBoundingClientRect();
-      box.x = area.left + area.width / 2 - origin.left;
-      box.top = area.top + area.height / 2 + (still ? -origin.top : scrollY);
-      box.width = area.width;
-      box.height = area.height;
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const drag = {
+    active: false,
+    pointerId: -1,
+    lastX: 0,
+    lastY: 0,
+    targetYaw: 0,
+    targetPitch: 0,
+    yaw: 0,
+    pitch: 0,
+    vx: 0,
+    vy: 0,
+    userControlled: false,
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    const target = event.target as Element | null;
+    if (!target) return;
+    if (target.closest('a, button')) return;
+    if (!target.closest('[data-orb-interactive]')) return;
+    drag.active = true;
+    drag.userControlled = true;
+    drag.pointerId = event.pointerId;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    drag.vx = 0;
+    drag.vy = 0;
+    document.body.classList.add('is-grabbing');
+    if (event.pointerType === 'mouse') event.preventDefault();
+  };
+
+  const onPointer = (event: PointerEvent) => {
+    pointer.tx = (event.clientX / innerWidth - 0.5) * 2;
+    pointer.ty = (event.clientY / innerHeight - 0.5) * 2;
+    if (!drag.active || (drag.pointerId !== -1 && event.pointerId !== drag.pointerId)) return;
+    const dx = event.clientX - drag.lastX;
+    const dy = event.clientY - drag.lastY;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    drag.vx = dx * 0.011;
+    drag.vy = dy * 0.011;
+    drag.targetYaw += drag.vx;
+    drag.targetPitch += drag.vy;
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    if (!drag.active || (drag.pointerId !== -1 && event.pointerId !== drag.pointerId)) return;
+    drag.active = false;
+    drag.pointerId = -1;
+    document.body.classList.remove('is-grabbing');
+  };
+
+  const onDblClick = (event: MouseEvent) => {
+    const target = event.target as Element | null;
+    if (!target?.closest?.('[data-orb-interactive]')) return;
+    drag.targetYaw = 0;
+    drag.targetPitch = 0;
+    drag.vx = 0;
+    drag.vy = 0;
+    drag.userControlled = false;
+  };
+
+  let pulse = 0;
+  const onFocus = (event: Event) => {
+    const index = (event as CustomEvent<{ index: number }>).detail?.index ?? -1;
+    if (index >= 0) pulse = 0.45;
+  };
+  const onPulse = () => {
+    pulse = 1;
+  };
+  // How far the opening has broken the mark apart (0 whole, 1 gone), sent by the page.
+  let split = 0;
+  let broken = 0;
+  const onSplit = (event: Event) => {
+    split = (event as CustomEvent<{ split: number }>).detail?.split ?? 0;
+  };
+
+  // Position, size and visibility of the orb, smoothed so it glides between places.
+  const place = { x: 0, y: 0, size: 300, opacity: 0, ready: false };
+  let mode = 'hero';
+  let modeBlend = 0;
+
+  // How far the pieces have fallen from the five area cards to the ring of steps (0 to 1).
+  // It follows the ring's logo spot as it scrolls up the screen.
+  const ringGather = () => {
+    const el = document.querySelector<HTMLElement>('[data-orb="loop"]');
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 10) return 0;
+    const centre = rect.top + rect.height / 2;
+    return smooth(0, 1, Math.max(0, Math.min(1, (innerHeight * 0.85 - centre) / (innerHeight * 0.35))));
+  };
+
+  const pickSlot = (gather: number) => {
+    if (gather > 0.02) {
+      const ring = document.querySelector<HTMLElement>('[data-orb="loop"]');
+      const rect = ring?.getBoundingClientRect();
+      // Only while the ring is still on screen; once it has gone by, the mark moves on.
+      if (rect && rect.bottom > 0) return { rect, mode: 'loop', score: 0 };
     }
-    box.canvasWidth = width;
-    box.canvasHeight = height;
-
-    const halfW = DISTANCE * HALF_TAN * camera.aspect;
-    const wide = width >= 992;
-    const toWorld = (px: number) => (px / (height / 2)) * DISTANCE * HALF_TAN;
-    // Centre of the open right-hand side.
-    // The open side is on the left when the page reads from right to left.
-    const side = document.documentElement.dir === 'rtl' ? -1 : 1;
-    view.focus = wide ? side * toWorld(width * 0.25) : 0;
-    view.radius = wide ? Math.min(2.1, toWorld(width * 0.17)) : Math.min(1.9, halfW * 0.72);
-  }
-
-  // ---------- Scroll state ----------
-  const state = { target: 0, shown: 0, area: -1 };
-  /** The ring of numbers: where it is, and where the reading position has put it. */
-  let roll = 0;
-  let turn = 0;
-  /** The middle of each area's card, measured from the top of the page. */
-  let areaCentres: number[] = [];
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0, px: 0, py: 0, seen: false };
-  let clock = 0;
-  let frame = 0;
-  let last = 0;
-  let slowFrames = 0;
-  let disposed = false;
-
-  function draw(dt: number) {
-    const p = state.shown;
-    // Quick to start and soft to settle, in either direction.
-    roll = still ? turn : lerp(roll, turn, 1 - Math.exp(-dt * 11));
-
-    // Camera: a gentle path, plus at most two degrees of mouse parallax.
-    let k = 0;
-    while (k < CAMERA.length - 2 && p > CAMERA[k + 1][0]) k++;
-    const [p0, z0, y0] = CAMERA[k];
-    const [p1, z1, y1] = CAMERA[k + 1];
-    const t = smooth(p0, p1, p);
-    const distance = lerp(z0, z1, t);
-    const limit = (1.4 * Math.PI) / 180;
-    const yaw = pointer.sx * limit;
-    const pitch = pointer.sy * limit;
-    camera.position.set(
-      Math.sin(yaw) * distance,
-      Math.sin(pitch) * distance + lerp(y0, y1, t),
-      Math.cos(yaw) * Math.cos(pitch) * distance,
-    );
-    camera.lookAt(0, lerp(y0, y1, t), 0);
-
-    const perPixel = (distance * HALF_TAN) / (box.canvasHeight / 2);
-    const toWorldX = (px: number) => (px - box.canvasWidth / 2) * perPixel;
-    const height = lerp(y0, y1, t);
-    const toWorldY = (px: number) => height + (box.canvasHeight / 2 - px) * perPixel;
-    // The numbers hold the middle of the screen only while the areas pass it. Before the
-    // first and after the last they scroll with the section, like the cards beside them.
-    let away = 0;
-    if (areaCentres.length) {
-      const middle = scrollY + innerHeight * 0.5;
-      away = clamp(middle, areaCentres[0], areaCentres[areaCentres.length - 1]) - middle;
+    let best: { rect: DOMRect; mode: string; score: number } | undefined;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-orb]')) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 10 || rect.bottom < 0 || rect.top > innerHeight) continue;
+      const centre = rect.top + rect.height / 2;
+      const score = Math.abs(centre - innerHeight * 0.5);
+      if (!best || score < best.score) best = { rect, mode: el.dataset.orb!, score };
     }
-    const clusters = { x: view.focus, y: height - away * perPixel, radius: view.radius };
-    hero.update({
-      x: toWorldX(box.x),
-      y: toWorldY(box.top - (still ? 0 : Math.min(scrollY * 0.35, box.top * 0.3))),
-      unit: Math.min(box.width / 439.27, box.height / 386.76) * 0.97 * perPixel,
-      distance,
-      cameraY: height,
-      progress: p,
-      intro,
-      clock,
-      dt,
-      pointer:
-        pointer.seen
-          ? { x: toWorldX(pointer.px), y: toWorldY(pointer.py) }
-          : null,
-      clusters,
-      roll,
-    });
-    // Full strength for the mark and the numbers, softer while they pass behind text.
-    const passing = smooth(0.07, 0.15, p) * (1 - smooth(0.36, 0.44, p));
-    canvas.style.opacity = String(
-      small
-        ? lerp(1, lerp(0.18, 0.34, smooth(0.38, 0.42, p)), smooth(0.07, 0.15, p))
-        : 1 - passing * 0.65,
-    );
+    if (best) return best;
+    // Nothing on screen: the mark falls ahead of the page towards the next spot below,
+    // and waits at the bottom edge until that spot scrolls up to it.
+    let next: { rect: DOMRect; mode: string; score: number } | undefined;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-orb]')) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 10 || rect.top <= innerHeight) continue;
+      if (!next || rect.top < next.rect.top) next = { rect, mode: el.dataset.orb!, score: 0 };
+    }
+    if (!next) return undefined;
+    const r = next.rect;
+    const top = innerHeight - r.height * 0.45;
+    return {
+      ...next,
+      rect: { left: r.left, width: r.width, height: r.height, top, bottom: top + r.height } as DOMRect,
+    };
+  };
+
+  const clock = { last: performance.now(), time: 0, start: performance.now() };
+  let raf = 0;
+  let running = false;
+  const intro = settled || still ? 1 : 0;
+  let assembled = intro;
+
+  const worldPerPixel = () => (2 * Math.tan(FOV / 2) * camera.position.z) / height;
+
+  function frame(dt: number, instant = false) {
+    clock.time += dt;
+    const t = clock.time;
+
+    // Opening: the scattered records come together.
+    if (!instant && assembled < 1) assembled = Math.min(1, assembled + dt / 3.2);
+    const a = ease(assembled);
+
+    const gather = ringGather();
+    const slot = pickSlot(gather);
+    if (slot) {
+      const target = {
+        x: slot.rect.left + slot.rect.width / 2,
+        y: slot.rect.top + slot.rect.height / 2,
+        size: Math.min(slot.rect.width, slot.rect.height),
+      };
+      if (!place.ready || instant) {
+        Object.assign(place, target, { ready: true });
+      } else {
+        const k = 1 - Math.pow(slot.mode === 'cinema' ? 0.000001 : 0.0009, dt);
+        place.x += (target.x - place.x) * k;
+        place.y += (target.y - place.y) * k;
+        place.size += (target.size - place.size) * k;
+      }
+      if (slot.mode !== mode) {
+        mode = slot.mode;
+        modeBlend = 0;
+      }
+      place.opacity += (1 - place.opacity) * Math.min(1, dt * 4);
+    } else {
+      place.opacity += (0 - place.opacity) * Math.min(1, dt * 6);
+    }
+    modeBlend = Math.min(1, modeBlend + dt * 2);
+    if (instant) place.opacity = slot ? 1 : 0;
+
+    const per = worldPerPixel();
+    orb.position.set((place.x - width / 2) * per, -(place.y - height / 2) * per, 0);
+    orb.scale.setScalar(Math.max(0.05, (place.size * per) / (EXTENT * 2)) * (0.9 + 0.1 * a));
+    canvas.style.opacity = String(Math.max(0, Math.min(1, place.opacity)));
+
+    // Pointer parallax, scroll drift, and Sketchfab-style click-hold-drag orbit.
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
+    if (!drag.active) {
+      drag.targetYaw += drag.vx;
+      drag.targetPitch += drag.vy;
+      const decay = Math.pow(0.04, dt);
+      drag.vx *= decay;
+      drag.vy *= decay;
+    }
+    const damp = 1 - Math.pow(0.0004, dt);
+    drag.yaw += (drag.targetYaw - drag.yaw) * damp;
+    drag.pitch += (drag.targetPitch - drag.pitch) * damp;
+    orb.rotation.y = drag.yaw + pointer.x * 0.24 + Math.sin(scrollY * 0.0015) * 0.2;
+    orb.rotation.x = 0.08 + drag.pitch + pointer.y * 0.12;
+
+    pulse = Math.max(0, pulse - dt * 1.6);
+    coreMaterial.uniforms.uTime.value = t;
+    coreMaterial.uniforms.uPulse.value = pulse;
+    core.scale.setScalar(1 + pulse * 0.06);
+    core.position.y = Math.sin(t * 0.9) * 0.05;
+    // Gentle idle sway until the visitor grabs and orbits the 3D mark directly.
+    core.rotation.y = still
+      ? 0.18
+      : drag.userControlled
+        ? 0
+        : Math.sin(t * 0.55) * 0.42 + pointer.x * 0.2;
+
+    // The break: the mark crumbles while its pieces fly to the top, sides and bottom.
+    // After the area cards, the pieces fall away from them and rebuild the mark in the ring.
+    const target = (mode === 'cinema' || mode === 'loop') && slot && !still ? split * (1 - gather) : 0;
+    broken += (target - broken) * Math.min(1, dt * 9);
+    if (instant) broken = target;
+    coreMaterial.uniforms.uBreak.value = broken;
+    core.visible = broken < 0.995;
+    chipMesh.visible = broken > 0.002;
+    if (chipMesh.visible) {
+      orb.updateMatrixWorld(true);
+      const halfW = (width * per) / 2;
+      const halfH = (height * per) / 2;
+      const fade = 1 - smooth(0.8, 1, broken);
+      // Each piece flies to the area card that matches its colour.
+      const cardRects = Array.from(document.querySelectorAll<HTMLElement>('.cluster-file-slot')).map((el) =>
+        el.getBoundingClientRect(),
+      );
+      chips.forEach((chip, i) => {
+        const q = Math.max(0, Math.min(1, (broken - chip.delay) / 0.6));
+        const e = 1 - Math.pow(1 - q, 3);
+        world.copy(chip.home);
+        core.localToWorld(world);
+        const rect = cardRects[chip.card];
+        const dx = rect
+          ? (rect.left + rect.width / 2 + chip.scatter[0] * rect.width * 0.6 - width / 2) * per
+          : orb.position.x + Math.cos(chip.angle) * chip.reachX * halfW;
+        const dy = rect
+          ? -(rect.top + rect.height / 2 + chip.scatter[1] * rect.height * 0.6 - height / 2) * per
+          : orb.position.y + Math.sin(chip.angle) * chip.reachY * halfH;
+        const arc = Math.sin(Math.PI * q) * chip.curve;
+        dummy.position.set(
+          world.x + (dx - world.x) * e - Math.sin(chip.angle) * arc,
+          world.y + (dy - world.y) * e + Math.cos(chip.angle) * arc,
+          world.z + (1 - Math.abs(Math.sin(chip.angle))) * e * 0.8,
+        );
+        dummy.rotation.set(chip.spin.x * q, chip.spin.y * q, chip.spin.z * q * 0.4);
+        dummy.scale.setScalar(chip.px * per * smooth(0, 0.12, q) * (1 - 0.85 * smooth(0.8, 1, q)) * fade);
+        dummy.updateMatrix();
+        chipMesh.setMatrixAt(i, dummy.matrix);
+      });
+      chipMesh.instanceMatrix.needsUpdate = true;
+    }
 
     renderer.render(scene, camera);
   }
 
-  function tick(now: number) {
-    frame = 0;
-    if (disposed) return;
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
-    // On slow devices, trade sharpness for frame rate.
-    if (last && now - last > 30) slowFrames++;
-    else slowFrames = Math.max(0, slowFrames - 1);
-    if (slowFrames > 45 && pixelRatio > 1) {
-      pixelRatio = 1;
-      renderer.setPixelRatio(pixelRatio);
-      layout();
-    }
-    last = now;
-    clock += dt;
-    intro += dt;
-    const ease = Math.min(1, dt * 6);
-    state.shown = lerp(state.shown, state.target, ease);
-    pointer.sx = lerp(pointer.sx, pointer.x, ease * 0.5);
-    pointer.sy = lerp(pointer.sy, pointer.y, ease * 0.5);
-    draw(dt);
-    request();
-  }
-
-  function request() {
-    if (!frame && !disposed && !still && !document.hidden) frame = requestAnimationFrame(tick);
-  }
-
-  /** Draws after a change. */
-  function invalidate() {
-    if (still) draw(0);
-    else request();
-  }
-
-  const listen = (
-    target: Window | Document | Element,
-    type: string,
-    handler: (event: Event) => void,
-    options?: AddEventListenerOptions,
-  ) => {
-    target.addEventListener(type, handler, options);
-    cleanups.push(() => target.removeEventListener(type, handler, options));
+  const tick = (now: number) => {
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - clock.last) / 1000);
+    clock.last = now;
+    frame(dt);
+  };
+  const start = () => {
+    if (running || still) return;
+    running = true;
+    clock.last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const stop = () => {
+    running = false;
+    cancelAnimationFrame(raf);
+  };
+  const onVisibility = () => (document.hidden ? stop() : start());
+  const onLost2 = (event: Event) => {
+    event.preventDefault();
+    stop();
+    onLost();
   };
 
-  listen(window, 'resize', () => {
-    layout();
-    // Resizing clears the canvas, so draw straight away.
-    draw(0);
-  });
-  listen(canvas, 'webglcontextlost', (event) => {
-    event.preventDefault();
-    onLost();
-  });
-
-  layout();
-
-  if (!still) {
-    gsap.registerPlugin(ScrollTrigger);
-    const triggers: ScrollTrigger[] = [];
-    const progress: Record<string, number> = {};
-    const update = () => {
-      state.target = Object.entries(RANGES).reduce(
-        (sum, [key, [from, to]]) => sum + (progress[key] ?? 0) * (to - from),
-        0,
-      );
-      invalidate();
-    };
-    for (const key of Object.keys(RANGES)) {
-      const element = document.querySelector(`[data-scene="${key}"]`);
-      if (!element) continue;
-      const track = (self: ScrollTrigger) => {
-        progress[key] = self.progress;
-        update();
-      };
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: element,
-          start: key === 'hero' ? 0 : 'top center',
-          end: key === 'end' ? 'max' : 'bottom center',
-          onUpdate: track,
-          onRefresh: track,
-        }),
-      );
-    }
-
-    // The ring turns with the five areas. It rests on a number while that area is in
-    // the middle of the screen, and moves to the next across the gap between them.
-    const areas = [...document.querySelectorAll<HTMLElement>('.solution')];
-    const turnRing = () => {
-      if (!areaCentres.length) return;
-      const middle = scrollY + innerHeight * 0.5;
-      let at = 0;
-      for (let i = 0; i < areaCentres.length - 1; i++) {
-        if (middle > areaCentres[i]) {
-          const between = (middle - areaCentres[i]) / (areaCentres[i + 1] - areaCentres[i]);
-          at = i + smooth(0.22, 0.78, between);
-        }
-      }
-      turn = at;
-      const reach = innerHeight * 0.45;
-      const inView =
-        middle > areaCentres[0] - reach && middle < areaCentres[areaCentres.length - 1] + reach;
-      const area = inView ? Math.round(at) : -1;
-      if (area !== state.area) {
-        state.area = area;
-        areas.forEach((el, j) => el.classList.toggle('is-active', j === area));
-      }
-    };
-
-    const measure = () => {
-      layout();
-      areaCentres = areas.map((el) => {
-        const box = el.getBoundingClientRect();
-        return box.top + scrollY + box.height / 2;
-      });
-      turnRing();
-    };
-    listen(
-      window,
-      'scroll',
-      () => {
-        turnRing();
-        invalidate();
-      },
-      { passive: true },
-    );
-    ScrollTrigger.addEventListener('refresh', measure);
-    cleanups.push(() => {
-      ScrollTrigger.removeEventListener('refresh', measure);
-      triggers.forEach((t) => t.kill());
-      document.querySelectorAll('.is-active').forEach((el) => el.classList.remove('is-active'));
-    });
-    ScrollTrigger.refresh();
-    measure();
-
-    // Opening a panel changes the page height, so the scroll positions are measured again.
-    let height = document.body.offsetHeight;
-    let pending = 0;
-    const resized = new ResizeObserver(() => {
-      if (Math.abs(document.body.offsetHeight - height) < 2) return;
-      height = document.body.offsetHeight;
-      clearTimeout(pending);
-      pending = window.setTimeout(() => ScrollTrigger.refresh(), 250);
-    });
-    resized.observe(document.body);
-    cleanups.push(() => {
-      resized.disconnect();
-      clearTimeout(pending);
-    });
-    state.shown = state.target;
-    roll = turn;
-
-    if (matchMedia('(pointer: fine)').matches) {
-      listen(
-        window,
-        'pointermove',
-        (event) => {
-          const { clientX, clientY } = event as PointerEvent;
-          pointer.px = clientX;
-          pointer.py = clientY;
-          pointer.seen = true;
-          pointer.x = clamp((clientX / innerWidth) * 2 - 1, -1, 1);
-          pointer.y = clamp(1 - (clientY / innerHeight) * 2, -1, 1);
-        },
-        { passive: true },
-      );
-    }
-
-    listen(document, 'visibilitychange', () => {
-      if (document.hidden) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      } else {
-        last = 0;
-        request();
-      }
-    });
-  }
-
-  draw(0);
-  request();
+  resize();
+  addEventListener('resize', resize);
+  const onScrollStill = () => frame(0, true);
+  if (still) addEventListener('scroll', onScrollStill, { passive: true });
+  document.addEventListener('pointerdown', onPointerDown);
+  document.addEventListener('dblclick', onDblClick);
+  addEventListener('pointermove', onPointer, { passive: true });
+  addEventListener('pointerup', onPointerUp);
+  addEventListener('pointercancel', onPointerUp);
+  addEventListener('cy-focus', onFocus);
+  addEventListener('cy-pulse', onPulse);
+  addEventListener('cy-split', onSplit);
+  document.addEventListener('visibilitychange', onVisibility);
+  canvas.addEventListener('webglcontextlost', onLost2);
+  if (still) frame(0, true);
+  else start();
 
   return {
     dispose({ keepContext = false } = {}) {
-      if (disposed) return;
-      disposed = true;
-      cancelAnimationFrame(frame);
-      cleanups.forEach((cleanup) => cleanup());
-      const geometries = new Set<BufferGeometry>();
-      const materials = new Set<Material>();
+      stop();
+      document.body.classList.remove('is-grabbing');
+      removeEventListener('resize', resize);
+      removeEventListener('scroll', onScrollStill);
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('dblclick', onDblClick);
+      removeEventListener('pointermove', onPointer);
+      removeEventListener('pointerup', onPointerUp);
+      removeEventListener('pointercancel', onPointerUp);
+      canvas.style.opacity = '0';
+      removeEventListener('cy-focus', onFocus);
+      removeEventListener('cy-pulse', onPulse);
+      removeEventListener('cy-split', onSplit);
+      document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', onLost2);
       scene.traverse((object) => {
-        if (object instanceof Mesh) {
-          geometries.add(object.geometry as BufferGeometry);
-          materials.add(object.material as Material);
+        const o = object as Mesh;
+        o.geometry?.dispose?.();
+        const materials = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+        for (const m of materials) {
+          m.dispose();
         }
-        if (object instanceof InstancedMesh) object.dispose();
       });
-      hero.dispose();
-      canvas.style.opacity = '';
-      geometries.forEach((geometry) => geometry.dispose());
-      materials.forEach((material) => material.dispose());
-      renderer.dispose();
-      // When the page is left, a new canvas is made on the next visit, so the context
-      // can be released. A lost context cannot be used again on this canvas.
       if (!keepContext) renderer.forceContextLoss();
-      else {
-        // The next renderer expects the context with its upload settings untouched.
-        const gl = renderer.getContext();
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      }
+      renderer.dispose();
     },
   };
 }

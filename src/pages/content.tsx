@@ -1,5 +1,5 @@
 // Every page other than the home page: a page head, its sections and one next step.
-import { ArrowLeft, Eye, PenLine, Stamp } from 'lucide-react';
+import { Eye, PenLine, Stamp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type * as en from '../copy.ts';
 import { c } from '../i18n.ts';
@@ -10,22 +10,20 @@ import {
   PrimaryButton,
   primaryAction,
   ServiceCards,
-  SolutionCards,
   StatusList,
   Placeholder,
 } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
 import { SmartLink } from '../components/site/smart-link.tsx';
 import { FlipText } from '../components/ui/flip-links.tsx';
-import { Accordion } from '../components/ui/accordion.tsx';
 import { ButtonLink } from '../components/ui/button.tsx';
 import { About } from './about.tsx';
 import { HowItWorks } from './how-it-works.tsx';
 import { Resources } from './resources.tsx';
 import { Integrations } from './integrations.tsx';
 
-/** A solid brand-green house. The door takes the page colour: white, or near black in dark. */
-function HomeIcon() {
+/** A solid house icon. The door takes the page colour. */
+export function HomeIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -41,30 +39,21 @@ function HomeIcon() {
 }
 
 export function PageHead({
-  path,
   title,
   side,
   children,
 }: {
-  path: string;
+  path?: string;
   title: string;
   side: ReactNode;
   children?: ReactNode;
 }) {
-  const inSolutions = path.startsWith('/solutions/') && path !== '/solutions/';
   return (
     <div className="wrap page-top">
       <p className="crumbs">
-        {inSolutions ? (
-          // A solution area goes back one level. The Solutions page leads on to home.
-          <SmartLink className="back-link" href="/solutions/" aria-label={c.ui.backToSolutions}>
-            <ArrowLeft size={20} aria-hidden="true" />
-          </SmartLink>
-        ) : (
-          <SmartLink className="home-link" href="/" aria-label={c.ui.breadcrumbHome}>
-            <HomeIcon />
-          </SmartLink>
-        )}
+        <SmartLink className="home-link" href="/" aria-label={c.ui.breadcrumbHome}>
+          <HomeIcon />
+        </SmartLink>
       </p>
       <div className="page-head">
         <h1>{title}</h1>
@@ -173,13 +162,6 @@ export function Accountability({ page }: { page: en.PageCopy }) {
 }
 
 function Extras({ path }: { path: string }) {
-  if (path === '/solutions/') {
-    return (
-      <Band>
-        <SolutionCards level={2} />
-      </Band>
-    );
-  }
   if (path === '/advice/') {
     return (
       <Band>
@@ -219,24 +201,23 @@ export function ContentPage({ path }: { path: string }) {
           </>
         }
       >
-        {path.startsWith('/solutions/') && path !== '/solutions/' ? (
+        {path.startsWith('/solutions/') ? (
           <AreaSwitcher path={path} />
         ) : null}
       </PageHead>
       <Extras path={path} />
       {page.sections.length ? (
-        <Band>
-          <Accordion
-            // A new set for each page, so the first section starts open.
-            key={path}
-            level={2}
-            snap
-            items={page.sections.map((section) => ({
-              value: section.heading,
-              title: section.heading,
-              content: <SectionText section={section} />,
-            }))}
-          />
+        <Band className="content-band">
+          <div className="content-sections" data-snap>
+            {page.sections.map((section) => (
+              <Reveal key={section.heading} className="content-section">
+                <h2>{section.heading}</h2>
+                <div className="content-section-body">
+                  <SectionText section={section} />
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </Band>
       ) : null}
       <Accountability page={page} />

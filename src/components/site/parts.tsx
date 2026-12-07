@@ -5,7 +5,6 @@ import { c } from '../../i18n.ts';
 import { statuses, type StatusKey } from '../../data/status.ts';
 import { LAUNCH_MODE } from '../../config.ts';
 import { cn } from '../../lib/utils.ts';
-import { Accordion } from '../ui/accordion.tsx';
 import { ButtonLink } from '../ui/button.tsx';
 import { areaIcons } from './area-icons.ts';
 import { Reveal } from './reveal.tsx';
@@ -31,7 +30,15 @@ export function Placeholder({ text, sample = false }: { text: string; sample?: b
   );
 }
 
-export function StatusChip({ id, withName = true }: { id: StatusKey; withName?: boolean }) {
+export function StatusChip({
+  id,
+  withName = true,
+  showDate = true,
+}: {
+  id: StatusKey;
+  withName?: boolean;
+  showDate?: boolean;
+}) {
   const status = statuses[id];
   const tone =
     status.label === 'Available' ? 'ok' : status.label === 'Planned' ? 'unavailable' : 'warn';
@@ -39,9 +46,11 @@ export function StatusChip({ id, withName = true }: { id: StatusKey; withName?: 
     <span className="status">
       {withName ? <span className="status-name">{c.statusText.names[id]}</span> : null}{' '}
       <span className={`chip chip-${tone}`}>{c.statusText.labels[status.label]}</span>{' '}
-      <span className="as-of">
-        {c.ui.asOf} <Time iso={status.asOf} />
-      </span>
+      {showDate ? (
+        <span className="as-of">
+          {c.ui.asOf} <Time iso={status.asOf} />
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -239,33 +248,23 @@ export function ServiceCards({ level }: { level: 2 | 3 }) {
       <ul className="service-list" data-snap>
         {a.services.map((service) => (
           <Reveal as="li" key={service.title} className="service card">
-            <Heading>{service.title}</Heading>
-            <p className="muted">{service.expanded}</p>
-            <p className="service-status">
-              <span className="visually-hidden">{a.availabilityLabel}: </span>
-              <StatusChip id={service.status} withName={false} />
-            </p>
+            <div className="service-top">
+              <div>
+                <Heading>{service.title}</Heading>
+                <p className="muted">{service.expanded}</p>
+              </div>
+              <p className="service-status">
+                <span className="visually-hidden">{a.availabilityLabel}: </span>
+                <StatusChip id={service.status} withName={false} />
+              </p>
+            </div>
+            <p className="service-includes">{service.includes}</p>
             <dl className="provider">
               <dt>{a.providerLabel}</dt>
               <dd>
                 <Placeholder text={service.provider} sample />
               </dd>
             </dl>
-            <Accordion
-              open={[]}
-              items={[
-                {
-                  value: 'includes',
-                  title: (
-                    <>
-                      {a.includesLabel}
-                      <span className="visually-hidden">: {service.title}</span>
-                    </>
-                  ),
-                  content: <p>{service.includes}</p>,
-                },
-              ]}
-            />
           </Reveal>
         ))}
       </ul>

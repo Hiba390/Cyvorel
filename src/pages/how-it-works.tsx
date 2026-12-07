@@ -1,6 +1,6 @@
 import type * as en from '../copy.ts';
 import { c } from '../i18n.ts';
-import { Band, RoleRows, StatusList, StepDetail } from '../components/site/parts.tsx';
+import { Band, RoleList, StatusList, StepDetail } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
 import { SmartLink } from '../components/site/smart-link.tsx';
 import { Accountability, NextStep, PageHead } from './content.tsx';
@@ -31,29 +31,29 @@ export function HowItWorks({ page }: { page: en.PageCopy }) {
         </nav>
       </PageHead>
 
-      <Band className="split" id="steps" title={c.how.title} side={<p>{c.how.intro}</p>}>
-        <ol className="row-list flow" data-snap>
+      <Band className="how-steps-band" id="steps" title={c.how.title} side={<p>{c.how.intro}</p>}>
+        <ol className="how-steps-grid" data-snap>
           {c.how.steps.map((step, i) => (
             <Reveal
               as="li"
               key={step.title}
               id={`step-${i + 1}`}
-              className={`list-row flow-row card ${kind(step.roles)}`}
+              className={`how-step-card card ${kind(step.roles)}`}
             >
-              <span className="flow-number" aria-hidden="true">
-                {i + 1}
-              </span>
-              <div>
+              <div className="how-step-top">
+                <span className="flow-number" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <h3>{step.title}</h3>
-                <StepDetail step={step} />
               </div>
+              <StepDetail step={step} />
             </Reveal>
           ))}
         </ol>
       </Band>
 
       <Band className="who" title={c.how.whoTitle}>
-        <RoleRows />
+        <RoleList />
       </Band>
 
       <Band className="split prose-split" id="example-details" title={details.heading}>

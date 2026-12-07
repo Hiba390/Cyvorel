@@ -6,7 +6,15 @@ import { Band } from '../components/site/parts.tsx';
 import { Reveal } from '../components/site/reveal.tsx';
 import { SmartLink } from '../components/site/smart-link.tsx';
 import { FlipText } from '../components/ui/flip-links.tsx';
-import { PageHead } from './content.tsx';
+import { NextStep, PageHead } from './content.tsx';
+
+const directoryPaths = [
+  '/integrations/',
+  '/advice/',
+  '/about/',
+  '/security/',
+  '/privacy/',
+] as const;
 
 export function Resources({ page }: { page: en.PageCopy }) {
   const [next] = page.sections;
@@ -29,7 +37,7 @@ export function Resources({ page }: { page: en.PageCopy }) {
                   const Icon = areaIcons[area.key];
                   return (
                     <li key={area.key}>
-                      <SmartLink href={`/#example-${area.key}`}>
+                      <SmartLink href="/#how">
                         <span className="icon-tile">
                           <Icon size={18} aria-hidden="true" />
                         </span>
@@ -66,6 +74,27 @@ export function Resources({ page }: { page: en.PageCopy }) {
           </Reveal>
         </ul>
       </Band>
+
+      <Band className="resources-dir-band" title={c.footer.linksTitle}>
+        <ul className="resources-dir" data-snap>
+          {directoryPaths.map((href) => {
+            const target = c.pages[href];
+            return (
+              <Reveal as="li" key={href} className="resources-dir-item">
+                <SmartLink href={href} className="resources-dir-link">
+                  <div className="resources-dir-head">
+                    <h3>{target.heading}</h3>
+                    <ArrowUpRight className="resources-dir-arrow" size={16} aria-hidden="true" />
+                  </div>
+                  <p>{target.lead}</p>
+                </SmartLink>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </Band>
+
+      <NextStep page={page} />
     </main>
   );
 }
