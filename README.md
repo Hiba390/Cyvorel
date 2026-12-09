@@ -267,4 +267,5 @@ this project without reviewing its rules: they require real photographs, forbid 
 under visuals and limit WebGL, which conflicts with the brief. Impeccable's automatic edit
 hooks are not installed.
 #   c y v o r e l  
+ #   c y v o r e l  
  
