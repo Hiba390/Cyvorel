@@ -299,6 +299,44 @@ const dictionary: Record<string, string> = {
     "Compruebe si las acciones funcionaron y decida qué más hace falta.",
   "Who does what":
     "Quién hace qué",
+  "Roles & Governance":
+    "Roles y gobernanza",
+  "Accountability Matrix":
+    "Matriz de responsabilidad",
+  "05 roles":
+    "05 roles",
+  "Role in flow":
+    "Función en el flujo",
+  "Automation":
+    "Automatización",
+  "Drafting & organisation":
+    "Redacción y organización",
+  "never hold":
+    "Nunca asumen",
+  "Accountable owner":
+    "Propietario responsable",
+  "Final decision authority":
+    "Autoridad de decisión final",
+  "authorises access":
+    "autoriza el acceso",
+  "Guidance":
+    "Orientación",
+  "vCISO & vDPO execution":
+    "Ejecución de vCISO y vDPO",
+  "agreed with them":
+    "acordado con ellos",
+  "Testing":
+    "Pruebas",
+  "Authorised testing":
+    "Pruebas autorizadas",
+  "not yet qualified":
+    "aún no está habilitado",
+  "Assurance":
+    "Aseguramiento",
+  "External audit & certification":
+    "Auditoría externa y certificación",
+  "own engagements":
+    "propios encargos",
   "Software and agents":
     "Software y agentes",
   "They organise records and draft work. They never hold the accountable role.":
@@ -771,5 +809,36 @@ const dictionary: Record<string, string> = {
     "Elija un área",
   "Trust work prepared by software, approved by people.":
     "Trabajo de confianza preparado por software y aprobado por personas.",
+  'Prologue': 'Prólogo',
+  'Unify trust work.': 'Una el trabajo de confianza.',
+  'Where the story starts.': 'Donde empieza la historia.',
+  'Chapter one': 'Capítulo uno',
+  'First, the pile.': 'Primero, el montón.',
+  'Policies, access exports, supplier forms and customer questions. Each one is waiting for somebody.': 'Políticas, exportaciones de accesos, formularios de proveedores y preguntas de clientes. Cada uno espera a alguien.',
+  'Chapter two': 'Capítulo dos',
+  'Then it gets one home.': 'Después, todo tiene un hogar.',
+  'Every file goes to Cyvorel, with its source and its date.': 'Cada archivo llega a Cyvorel, con su origen y su fecha.',
+  'Chapter three': 'Capítulo tres',
+  'Five kinds of work, sorted.': 'Cinco tipos de trabajo, ordenados.',
+  'Quality, security, privacy, suppliers and AI governance. Choose one to read its page.': 'Calidad, seguridad, privacidad, proveedores y gobierno de la IA. Elija uno para leer su página.',
+  'Chapter four': 'Capítulo cuatro',
+  'An agent reads first.': 'Un agente lee primero.',
+  'It prepares a draft and points to what is missing.': 'Prepara un borrador y señala lo que falta.',
+  'Chapter five': 'Capítulo cinco',
+  'A person decides.': 'Una persona decide.',
+  'The decision gets a name, an owner and a due date.': 'La decisión recibe un nombre, un responsable y una fecha límite.',
+  'Chapter six': 'Capítulo seis',
+  'And then it comes back.': 'Y luego vuelve.',
+  'On the date set, the work returns to be checked. The story goes round again.': 'En la fecha fijada, el trabajo regresa para revisarse. La historia empieza otra vuelta.',
+  'Complaint log': 'Registro de quejas',
+  'Delivery notices': 'Avisos de entrega',
+  'Access export': 'Exportación de accesos',
+  'Customer questions': 'Preguntas del cliente',
+  'Booking data map': 'Mapa de datos de reservas',
+  'Deletion rules': 'Reglas de borrado',
+  'Supplier form': 'Formulario del proveedor',
+  'Backup statement': 'Declaración de copias',
+  'AI register': 'Registro de IA',
+  'Reply drafts': 'Borradores de respuesta',
 };
 export default dictionary;

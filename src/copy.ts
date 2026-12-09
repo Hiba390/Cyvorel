@@ -57,12 +57,11 @@ export const statusText = {
 };
 
 export const nav: { label: string; href: string; menu?: 'solutions' }[] = [
-  { label: 'About', href: '/about/' },
   // Solutions has no page of its own: it opens a menu listing the five areas.
   { label: 'Solutions', href: '', menu: 'solutions' },
-  { label: 'How it works', href: '/how-it-works/' },
-  { label: 'Integrations', href: '/integrations/' },
-  { label: 'Resources', href: '/resources/' },
+  { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Integrations', href: '/#integrations' },
+  { label: 'Resources', href: '/#resources' },
 ];
 
 export const actions = {
@@ -98,6 +97,31 @@ export const hero = {
 };
 
 export const scene = {};
+
+/** The home page, told as a story. The first chapter's heading is the hero's. */
+export const story = {
+  chapters: [
+    { kicker: 'Prologue', title: 'Unify trust work.', text: 'Where the story starts.' },
+    { kicker: 'Chapter one', title: 'First, the pile.', text: 'Policies, access exports, supplier forms and customer questions. Each one is waiting for somebody.' },
+    { kicker: 'Chapter two', title: 'Then it gets one home.', text: 'Every file goes to Cyvorel, with its source and its date.' },
+    { kicker: 'Chapter three', title: 'Five kinds of work, sorted.', text: 'Quality, security, privacy, suppliers and AI governance. Choose one to read its page.' },
+    { kicker: 'Chapter four', title: 'An agent reads first.', text: 'It prepares a draft and points to what is missing.' },
+    { kicker: 'Chapter five', title: 'A person decides.', text: 'The decision gets a name, an owner and a due date.' },
+    { kicker: 'Chapter six', title: 'And then it comes back.', text: 'On the date set, the work returns to be checked. The story goes round again.' },
+  ],
+  files: [
+    'Complaint log',
+    'Delivery notices',
+    'Access export',
+    'Customer questions',
+    'Booking data map',
+    'Deletion rules',
+    'Supplier form',
+    'Backup statement',
+    'AI register',
+    'Reply drafts',
+  ],
+};
 
 export const roles = {
   agent: 'Prepared by an agent',
@@ -375,23 +399,47 @@ export const how = {
     },
   ],
   whoTitle: 'Who does what',
+  whoHeader: {
+    left: 'Roles & Governance',
+    center: 'Accountability Matrix',
+    count: '05 roles',
+    right: 'Role in flow',
+  },
   who: [
     {
       name: 'Software and agents',
+      tag: 'Automation',
+      desc: 'Drafting & organisation',
+      highlight: 'never hold',
       text: 'They organise records and draft work. They never hold the accountable role.',
     },
     {
       name: 'Your team',
+      tag: 'Accountable owner',
+      desc: 'Final decision authority',
+      highlight: 'authorises access',
       text: 'Your team confirms the scope, authorises access and approves outcomes.',
     },
-    { name: 'Advisers', text: 'Advisers help run the work you have agreed with them.' },
+    {
+      name: 'Advisers',
+      tag: 'Guidance',
+      desc: 'vCISO & vDPO execution',
+      highlight: 'agreed with them',
+      text: 'Advisers help run the work you have agreed with them.',
+    },
     {
       name: 'Technical providers',
+      tag: 'Testing',
+      desc: 'Authorised testing',
+      highlight: 'not yet qualified',
       text: 'Providers such as Whalvi perform authorised testing. The handoff to them is not yet qualified.',
       status: 'technicalTesting' as const,
     },
     {
       name: 'Independent organisations',
+      tag: 'Assurance',
+      desc: 'External audit & certification',
+      highlight: 'own engagements',
       text: 'Auditors, certification bodies and CPA firms run their own engagements.',
     },
   ],

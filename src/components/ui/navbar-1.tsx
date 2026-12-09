@@ -28,7 +28,8 @@ export interface NavbarProps {
   logoSrc?: string;
 }
 
-const isCurrent = (path: string, href: string) => path === href;
+const isCurrent = (path: string, hash: string, href: string) =>
+  path === href || (path === '/' && href.startsWith('/#') && hash === href.slice(1));
 
 const linkClass = 'nav-text-link';
 
@@ -68,11 +69,13 @@ function LanguageMenu({ path, className }: { path: string; className?: string })
 function DesktopNav({
   links,
   path,
+  hash,
   open,
   onToggle,
 }: {
   links: NavbarLink[];
   path: string;
+  hash: string;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -95,7 +98,7 @@ function DesktopNav({
             ) : (
               <SmartLink
                 href={item.href}
-                aria-current={isCurrent(path, item.href) ? 'page' : undefined}
+                aria-current={isCurrent(path, hash, item.href) ? 'page' : undefined}
                 className={cn(linkClass, 'nav-link')}
               >
                 {item.label}
@@ -109,7 +112,15 @@ function DesktopNav({
 }
 
 /** The Solutions menu: pick one of the five areas. */
-function SolutionsMenu({ open, path, onClose }: { open: boolean; path: string; onClose: () => void }) {
+function SolutionsMenu({
+  open,
+  path,
+  onClose,
+}: {
+  open: boolean;
+  path: string;
+  onClose: () => void;
+}) {
   const { solutions } = c;
   const label = c.nav.find((item) => item.menu)?.label ?? solutions.title;
   return (
@@ -117,6 +128,17 @@ function SolutionsMenu({ open, path, onClose }: { open: boolean; path: string; o
       <div className="mega-side">
         <p className="mega-title">{label}</p>
         <p className="mega-lead">{solutions.intro}</p>
+        {/* The five kinds of work as files. The one pointed at is drawn out of the fan. */}
+        <div className="mega-fan" aria-hidden="true">
+          {solutions.items.map((area) => {
+            const Icon = areaIcons[area.key];
+            return (
+              <span key={area.key} data-for={area.key}>
+                <Icon size={20} strokeWidth={1.6} />
+              </span>
+            );
+          })}
+        </div>
       </div>
       <ul className="mega-grid">
         {solutions.items.map((area) => {
@@ -155,7 +177,7 @@ const Navbar1 = ({
 }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [areasOpen, setAreasOpen] = useState(false);
-  const { key: routeKey } = useLocation();
+  const { key: routeKey, hash } = useLocation();
   const bar = useRef<HTMLDivElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -237,6 +259,7 @@ const Navbar1 = ({
             <DesktopNav
               links={links}
               path={path}
+              hash={hash}
               open={areasOpen}
               onToggle={() => setAreasOpen((open) => !open)}
             />
@@ -270,7 +293,11 @@ const Navbar1 = ({
             </m.button>
           </div>
 
-          <SolutionsMenu open={areasOpen} path={path} onClose={() => setAreasOpen(false)} />
+          <SolutionsMenu
+            open={areasOpen}
+            path={path}
+            onClose={() => setAreasOpen(false)}
+          />
 
           {/* Mobile Menu Overlay */}
           <AnimatePresence>
@@ -314,7 +341,7 @@ const Navbar1 = ({
                         ) : (
                           <SmartLink
                             href={item.href}
-                            aria-current={isCurrent(path, item.href) ? 'page' : undefined}
+                            aria-current={isCurrent(path, hash, item.href) ? 'page' : undefined}
                             className={cn(linkClass, 'text-base')}
                             onClick={toggleMenu}
                           >

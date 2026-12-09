@@ -299,6 +299,44 @@ const dictionary: Record<string, string> = {
     "دیکھیں کہ اقدامات کارگر رہے یا نہیں اور طے کریں کہ مزید کیا کام درکار ہے۔",
   "Who does what":
     "کون کیا کرتا ہے",
+  "Roles & Governance":
+    "کردار اور گورننس",
+  "Accountability Matrix":
+    "جوابدہی کا ڈھانچہ",
+  "05 roles":
+    "05 کردار",
+  "Role in flow":
+    "بہاؤ میں کردار",
+  "Automation":
+    "خودکاری",
+  "Drafting & organisation":
+    "مسودہ سازی اور ترتیب",
+  "never hold":
+    "کبھی ان کے پاس نہیں ہوتا",
+  "Accountable owner":
+    "جوابدہ مالک",
+  "Final decision authority":
+    "حتمی فیصلے کا اختیار",
+  "authorises access":
+    "رسائی کی اجازت دیتی",
+  "Guidance":
+    "رہنمائی",
+  "vCISO & vDPO execution":
+    "vCISO اور vDPO عمل درآمد",
+  "agreed with them":
+    "طے کیا ہو",
+  "Testing":
+    "ٹیسٹنگ",
+  "Authorised testing":
+    "مجاز ٹیسٹنگ",
+  "not yet qualified":
+    "ابھی منظور شدہ نہیں",
+  "Assurance":
+    "تصدیقی جانچ",
+  "External audit & certification":
+    "بیرونی آڈٹ اور سرٹیفیکیشن",
+  "own engagements":
+    "اپنا کام خود",
   "Software and agents":
     "سافٹ ویئر اور ایجنٹ",
   "They organise records and draft work. They never hold the accountable role.":
@@ -771,5 +809,36 @@ const dictionary: Record<string, string> = {
     "ایک شعبہ منتخب کریں",
   "Trust work prepared by software, approved by people.":
     "اعتماد کا کام جو سافٹ ویئر تیار کرے اور لوگ منظور کریں۔",
+  'Prologue': 'تمہید',
+  'Unify trust work.': 'اعتماد کا کام ایک جگہ۔',
+  'Where the story starts.': 'جہاں کہانی شروع ہوتی ہے۔',
+  'Chapter one': 'پہلا باب',
+  'First, the pile.': 'پہلے، کاغذوں کا ڈھیر۔',
+  'Policies, access exports, supplier forms and customer questions. Each one is waiting for somebody.': 'پالیسیاں، رسائی کی فہرستیں، سپلائر فارم اور گاہکوں کے سوالات۔ ہر ایک کسی کا منتظر ہے۔',
+  'Chapter two': 'دوسرا باب',
+  'Then it gets one home.': 'پھر سب کو ایک گھر ملتا ہے۔',
+  'Every file goes to Cyvorel, with its source and its date.': 'ہر فائل اپنے ماخذ اور تاریخ کے ساتھ Cyvorel میں آتی ہے۔',
+  'Chapter three': 'تیسرا باب',
+  'Five kinds of work, sorted.': 'پانچ طرح کا کام، ترتیب سے۔',
+  'Quality, security, privacy, suppliers and AI governance. Choose one to read its page.': 'معیار، سلامتی، رازداری، سپلائرز اور AI گورننس۔ صفحہ پڑھنے کے لیے ایک چنیں۔',
+  'Chapter four': 'چوتھا باب',
+  'An agent reads first.': 'پہلے ایجنٹ پڑھتا ہے۔',
+  'It prepares a draft and points to what is missing.': 'وہ مسودہ تیار کرتا ہے اور کمی کی نشاندہی کرتا ہے۔',
+  'Chapter five': 'پانچواں باب',
+  'A person decides.': 'فیصلہ انسان کرتا ہے۔',
+  'The decision gets a name, an owner and a due date.': 'فیصلے کو ایک نام، ایک ذمہ دار اور ایک آخری تاریخ ملتی ہے۔',
+  'Chapter six': 'چھٹا باب',
+  'And then it comes back.': 'اور پھر وہ واپس آتا ہے۔',
+  'On the date set, the work returns to be checked. The story goes round again.': 'مقررہ تاریخ پر کام دوبارہ جانچ کے لیے لوٹتا ہے۔ کہانی ایک بار پھر گھومتی ہے۔',
+  'Complaint log': 'شکایات کا رجسٹر',
+  'Delivery notices': 'ترسیل کے نوٹس',
+  'Access export': 'رسائی کی فہرست',
+  'Customer questions': 'گاہک کے سوالات',
+  'Booking data map': 'بکنگ ڈیٹا کا نقشہ',
+  'Deletion rules': 'حذف کرنے کے اصول',
+  'Supplier form': 'سپلائر فارم',
+  'Backup statement': 'بیک اپ کا بیان',
+  'AI register': 'AI رجسٹر',
+  'Reply drafts': 'جواب کے مسودے',
 };
 export default dictionary;

@@ -72,6 +72,7 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       'three',
+      'three/examples/jsm/loaders/SVGLoader.js',
       'three/examples/jsm/utils/BufferGeometryUtils.js',
       'gsap',
       'gsap/ScrollTrigger',

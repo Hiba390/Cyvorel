@@ -13,20 +13,17 @@ function canRun3D(override: string | null): boolean {
     (nav.hardwareConcurrency ?? 8) <= 2 ||
     (nav.deviceMemory ?? 8) <= 2;
   if (lowPower && !force) return false;
-  const gl = document
-    .createElement('canvas')
-    .getContext('webgl2', { failIfMajorPerformanceCaveat: !force });
+  const glCanvas = document.createElement('canvas');
+  const gl =
+    glCanvas.getContext('webgl2', { failIfMajorPerformanceCaveat: false }) ??
+    glCanvas.getContext('webgl', { failIfMajorPerformanceCaveat: false });
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return gl !== null;
 }
 
-/** Waits until the text and layout are on screen before loading Three.js. */
+/** Runs `task` right after the first paint so initial HTML renders before Three.js mounts. */
 function whenIdle(task: () => void) {
-  const idle = () =>
-    'requestIdleCallback' in window
-      ? requestIdleCallback(task, { timeout: 2000 })
-      : setTimeout(task, 200);
-  const afterPaint = () => requestAnimationFrame(() => setTimeout(idle, 0));
+  const afterPaint = () => requestAnimationFrame(() => setTimeout(task, 0));
   if (document.readyState === 'complete') afterPaint();
   else addEventListener('load', afterPaint, { once: true });
 }
@@ -91,8 +88,7 @@ export function mountScene(canvas: HTMLCanvasElement): () => void {
   };
   addEventListener('themechange', onThemeChange);
 
-  // The test for WebGL also waits, so it does not delay the first paint.
-  whenIdle(start);
+  start();
   reducedMotion.addEventListener('change', onMotionChange);
   addEventListener('pagehide', onPageHide);
 

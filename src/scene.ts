@@ -19,7 +19,10 @@ import {
   WebGLRenderer,
 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import logoSvg from './logo-mark.svg?raw';
+import { createCoins } from './coins.ts';
+import { markState } from './lib/coin-state.ts';
 
 export interface SceneOptions {
   canvas: HTMLCanvasElement;
@@ -37,32 +40,35 @@ export interface SceneHandle {
 /** Half-extent of the scaled 3D mark in world units. */
 const EXTENT = 1.28;
 
+/** The mark's colour. The shader writes straight to the screen, so it is kept in screen values. */
+const NAVY = '#1b2a5c';
+
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 const coreVertex = /* glsl */ `
   varying vec3 vNormal;
+  varying vec3 vLocalNormal;
   varying vec3 vView;
   varying vec3 vPos;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalize(normalMatrix * normal);
+    vLocalNormal = normalize(normal);
     vView = normalize(-mv.xyz);
     vPos = position;
     gl_Position = projectionMatrix * mv;
   }
 `;
 
-// A glossy Stripe-inspired mesh gradient solid (blurple -> violet -> coral -> amber),
-// lit from front and back so full 360-degree Sketchfab-style orbiting looks clean from any side.
+// Precision-machined dark obsidian/gunmetal chrome shader inspired by CAD studio reflections:
+// flat satin front faces paired with sharp striped studio-light reflections along curved side walls & bevels.
 const coreFragment = /* glsl */ `
   uniform float uTime;
   uniform float uPulse;
   uniform float uBreak;
-  uniform vec3 uA;
-  uniform vec3 uB;
-  uniform vec3 uC;
-  uniform vec3 uD;
+  uniform vec3 uColor;
   varying vec3 vNormal;
+  varying vec3 vLocalNormal;
   varying vec3 vView;
   varying vec3 vPos;
   float hash(vec3 p) {
@@ -84,53 +90,66 @@ const coreFragment = /* glsl */ `
     float grain = vnoise(vPos * 5.0) * 0.65 + vnoise(vPos * 11.0) * 0.35;
     float cut = uBreak * 1.25 - 0.12;
     if (grain < cut) discard;
+
     vec3 n = normalize(vNormal);
     vec3 v = normalize(vView);
-    // Flowing diagonal mesh gradient matching Stripe's hero palette (bottom-left to top-right).
-    float wave = 0.08 * sin(vPos.y * 2.2 - uTime * 0.55) + 0.06 * cos(vPos.x * 2.0 + uTime * 0.45);
-    float g = clamp(vPos.x * 0.42 - vPos.y * 0.34 + 0.5 + wave, 0.0, 1.0);
-    vec3 base = mix(uA, uB, smoothstep(0.0, 0.38, g));
-    base = mix(base, uC, smoothstep(0.35, 0.74, g));
-    base = mix(base, uD, smoothstep(0.7, 1.0, g));
-    vec3 lightFront = normalize(vec3(-0.45, 0.7, 0.8));
-    vec3 lightBack = normalize(vec3(0.55, -0.35, -0.75));
-    float wrapFront = dot(n, lightFront) * 0.5 + 0.5;
-    float wrapBack = dot(n, lightBack) * 0.5 + 0.5;
-    float wrap = max(wrapFront, wrapBack * 0.85);
-    vec3 col = base * (0.7 + 0.48 * wrap);
-    float specFront = pow(max(dot(n, normalize(lightFront + v)), 0.0), 42.0) * 0.68;
-    float specBack = pow(max(dot(n, normalize(lightBack + v)), 0.0), 34.0) * 0.42;
-    col += specFront + specBack;
-    float fres = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 2.4);
-    col = mix(col, vec3(1.0, 0.94, 0.96), fres * 0.42);
-    col += uPulse * 0.2;
-    // A bright, hot edge along every break.
+    vec3 r = normalize(reflect(-v, n));
+
+    float capMask = smoothstep(0.84, 0.96, abs(vLocalNormal.z));
+    float bevelMask = smoothstep(0.22, 0.55, abs(vLocalNormal.z)) * (1.0 - capMask);
+
+    // Front & back flat machined plate: dark obsidian base with diagonal studio softbox sweep.
+    float sheen = smoothstep(-0.35, 0.85, r.x * 0.62 + r.y * 0.54 + vPos.x * 0.12);
+    float fineSheen = pow(max(r.x * 0.55 + r.y * 0.72 + 0.15, 0.0), 3.0);
+    vec3 frontCol = mix(uColor * 0.68, uColor * 1.65 + vec3(0.11, 0.14, 0.2), sheen * 0.78);
+    frontCol += vec3(0.42, 0.50, 0.66) * fineSheen * 0.38;
+
+    // Extruded curved side walls & bevel chamfers: crisp alternating dark/silver studio strip reflections.
+    float bandCoord = r.x * 2.25 + r.y * 1.3 + r.z * 0.7;
+    float stripeBroad = pow(smoothstep(0.32, 0.98, abs(sin(bandCoord * 3.1))), 1.75);
+    float stripeCrisp = smoothstep(0.84, 0.99, abs(cos(bandCoord * 6.2 - 0.45)));
+    vec3 wallDark = uColor * 0.38;
+    vec3 wallMid = vec3(0.24, 0.31, 0.44);
+    vec3 wallHot = vec3(0.84, 0.90, 0.98);
+    vec3 sideCol = mix(wallDark, wallMid, stripeBroad * 0.88);
+    sideCol = mix(sideCol, wallHot, stripeCrisp * 0.82 + bevelMask * stripeBroad * 0.38);
+
+    vec3 col = mix(sideCol, frontCol, capMask);
+
+    // Sharp key & rim specular glints + clean metallic Fresnel.
+    vec3 lightFront = normalize(vec3(-0.42, 0.72, 0.8));
+    float specFront = pow(max(dot(n, normalize(lightFront + v)), 0.0), 64.0) * 0.62;
+    col += vec3(0.88, 0.93, 1.0) * specFront * (0.45 + 0.8 * (1.0 - capMask));
+    float fres = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 3.0);
+    col = mix(col, vec3(0.62, 0.72, 0.92), fres * 0.32);
+
+    col += uPulse * 0.18;
     float edge = 1.0 - smoothstep(cut, cut + 0.08, grain);
-    col = mix(col, vec3(1.0, 0.82, 0.62), edge * step(0.001, uBreak));
+    col = mix(col, vec3(0.75, 0.84, 1.0), edge * step(0.001, uBreak));
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-/** The logo's vector shapes, pushed out into a bevelled solid, centred and sized to 2.3. */
+/** The logo's vector shapes, CNC-extruded with crisp flat faces, 1-step chamfer, and creased normals. */
 function markGeometry() {
   const shapes = new SVGLoader()
     .parse(logoSvg)
     .paths.flatMap((path) => path.toShapes());
-  const geometry = new ExtrudeGeometry(shapes, {
-    depth: 46,
+  const raw = new ExtrudeGeometry(shapes, {
+    depth: 36,
     bevelEnabled: true,
-    bevelThickness: 14,
-    bevelSize: 9,
-    bevelSegments: 5,
-    curveSegments: 20,
+    bevelThickness: 2.2,
+    bevelSize: 1.8,
+    bevelSegments: 1,
+    curveSegments: 36,
   });
+  const geometry = toCreasedNormals(raw, Math.PI / 6);
   geometry.computeBoundingBox();
   const box = geometry.boundingBox!;
   const centre = box.getCenter(new Vector3());
   geometry.translate(-centre.x, -centre.y, -centre.z);
   const size = box.getSize(new Vector3());
   geometry.scale(2.5 / Math.max(size.x, size.y), 2.5 / Math.max(size.x, size.y), 2.5 / Math.max(size.x, size.y));
-  geometry.computeVertexNormals();
   return geometry;
 }
 
@@ -226,16 +245,15 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
       uTime: { value: 0 },
       uPulse: { value: 0 },
       uBreak: { value: 0 },
-      uA: { value: new Color('#533afd') },
-      uB: { value: new Color('#a960ee') },
-      uC: { value: new Color('#ff4b45') },
-      uD: { value: new Color('#ffcb57') },
+      uColor: { value: new Color(NAVY).convertLinearToSRGB() },
     },
   });
   // The mark. The SVG's y axis points down, so the mesh is turned over to stand upright.
   const core = new Mesh(markGeometry(), coreMaterial);
   core.rotation.x = Math.PI;
   orb.add(core);
+
+  const areaCoins = createCoins(scene);
 
   // ---- Debris: file chips that break away from the mark ------------------
   const CHIPS = 96;
@@ -252,29 +270,9 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
   chipMesh.visible = false;
   chipMesh.frustumCulled = false;
   scene.add(chipMesh);
-  // The accent colour of each area card: quality, security, privacy, suppliers, AI governance.
-  const areaColours = ['#533afd', '#a960ee', '#ff4b45', '#ffcb57', '#f97316'].map((hex) => new Color(hex));
   const chips = homes.map((home, i) => {
-    // Same position-to-colour rule as the mark's own gradient shader, so a piece has the colour
-    // of the part of the logo it broke from.
-    const g = Math.max(0, Math.min(1, home.x * 0.42 - home.y * 0.34 + 0.5));
-    const colour = new Color(coreMaterial.uniforms.uA.value)
-      .lerp(new Color(coreMaterial.uniforms.uB.value), smooth(0, 0.38, g))
-      .lerp(new Color(coreMaterial.uniforms.uC.value), smooth(0.35, 0.74, g))
-      .lerp(new Color(coreMaterial.uniforms.uD.value), smooth(0.7, 1, g))
-      ;
-    // Each piece flies to the area card whose colour is closest to its own.
-    let card = 0;
-    let nearest = Infinity;
-    areaColours.forEach((area, k) => {
-      const d = (colour.r - area.r) ** 2 + (colour.g - area.g) ** 2 + (colour.b - area.b) ** 2;
-      if (d < nearest) {
-        nearest = d;
-        card = k;
-      }
-    });
-    colour.lerp(new Color('#ffffff'), 0.1 + rng() * 0.14);
-    chipMesh.setColorAt(i, colour);
+    const card = i % 5;
+    chipMesh.setColorAt(i, new Color(NAVY).lerp(new Color('#ffffff'), 0.1 + rng() * 0.2));
     // Spread over the whole circle, so pieces reach the top, the sides and the bottom.
     const angle = ((i + rng() * 0.8) / CHIPS) * Math.PI * 2;
     return {
@@ -408,7 +406,23 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     }
     let best: { rect: DOMRect; mode: string; score: number } | undefined;
     for (const el of document.querySelectorAll<HTMLElement>('[data-orb]')) {
+      if (getComputedStyle(el).visibility === 'hidden') continue;
       const rect = el.getBoundingClientRect();
+      if (el.dataset.orb === 'who') {
+        const whoRect = document.getElementById('who')?.getBoundingClientRect();
+        if (whoRect && whoRect.bottom > 0 && whoRect.top < innerHeight) {
+          const heroCenter = rect.top + rect.height / 2;
+          const pinnedY = Math.max(innerHeight * 0.5, heroCenter);
+          const pinnedRect = {
+            left: rect.left,
+            width: rect.width,
+            height: rect.height,
+            top: pinnedY - rect.height / 2,
+            bottom: pinnedY + rect.height / 2,
+          } as DOMRect;
+          return { rect: pinnedRect, mode: 'who', score: 0 };
+        }
+      }
       if (rect.width < 10 || rect.bottom < 0 || rect.top > innerHeight) continue;
       const centre = rect.top + rect.height / 2;
       const score = Math.abs(centre - innerHeight * 0.5);
@@ -419,6 +433,7 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     // and waits at the bottom edge until that spot scrolls up to it.
     let next: { rect: DOMRect; mode: string; score: number } | undefined;
     for (const el of document.querySelectorAll<HTMLElement>('[data-orb]')) {
+      if (getComputedStyle(el).visibility === 'hidden') continue;
       const rect = el.getBoundingClientRect();
       if (rect.width < 10 || rect.top <= innerHeight) continue;
       if (!next || rect.top < next.rect.top) next = { rect, mode: el.dataset.orb!, score: 0 };
@@ -456,7 +471,7 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
         y: slot.rect.top + slot.rect.height / 2,
         size: Math.min(slot.rect.width, slot.rect.height),
       };
-      if (!place.ready || instant) {
+      if (!place.ready || instant || (slot.mode === 'who' && mode !== 'who')) {
         Object.assign(place, target, { ready: true });
       } else {
         const k = 1 - Math.pow(slot.mode === 'cinema' ? 0.000001 : 0.0009, dt);
@@ -475,10 +490,38 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     modeBlend = Math.min(1, modeBlend + dt * 2);
     if (instant) place.opacity = slot ? 1 : 0;
 
+    // When #who is active, the 3D mark falls tilted top-left / bottom-right without flipping upside down,
+    // and stays softly centered behind the transparent role cards as you scroll through #who-table.
+    let fallY = 0;
+    let tumbleX = 0;
+    let tumbleY = 0;
+    let tumbleZ = 0;
+    let whoScale = 1;
+    let whoAlpha = 1;
+    if (mode === 'who') {
+      const whoEl = document.getElementById('who');
+      const whoRect = whoEl?.getBoundingClientRect();
+      const whoR = whoRect ? -(whoRect.top - height) / (height || 1) : 1;
+      const enter = still ? 1 : smooth(0.42, 0.98, whoR);
+      const settle = ease(enter);
+      fallY = (1 - settle) * 5.2;
+      // Gentle 3D lean without any top-to-bottom flip; positive Z tilts top-left & bottom-right.
+      tumbleX = (1 - settle) * 0.18;
+      tumbleY = (1 - settle) * 0.36;
+      tumbleZ = 0.34 - settle * 0.14;
+      whoScale = 0.86 + 0.14 * settle;
+      whoAlpha = still ? 1 : smooth(0.42, 0.56, whoR);
+    }
+
     const per = worldPerPixel();
-    orb.position.set((place.x - width / 2) * per, -(place.y - height / 2) * per, 0);
-    orb.scale.setScalar(Math.max(0.05, (place.size * per) / (EXTENT * 2)) * (0.9 + 0.1 * a));
-    canvas.style.opacity = String(Math.max(0, Math.min(1, place.opacity)));
+    orb.position.set((place.x - width / 2) * per, -(place.y - height / 2) * per + fallY, 0);
+    orb.scale.setScalar(
+      Math.max(0.05, (place.size * per) / (EXTENT * 2)) *
+        (0.9 + 0.1 * a) *
+        whoScale *
+        Math.max(0.001, 1 - markState.hidden),
+    );
+    canvas.style.opacity = String(Math.max(0, Math.min(1, place.opacity * whoAlpha)));
 
     // Pointer parallax, scroll drift, and Sketchfab-style click-hold-drag orbit.
     pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
@@ -493,8 +536,9 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     const damp = 1 - Math.pow(0.0004, dt);
     drag.yaw += (drag.targetYaw - drag.yaw) * damp;
     drag.pitch += (drag.targetPitch - drag.pitch) * damp;
-    orb.rotation.y = drag.yaw + pointer.x * 0.24 + Math.sin(scrollY * 0.0015) * 0.2;
-    orb.rotation.x = 0.08 + drag.pitch + pointer.y * 0.12;
+    orb.rotation.y = drag.yaw + pointer.x * 0.24 + Math.sin(scrollY * 0.0015) * 0.2 + tumbleY;
+    orb.rotation.x = 0.08 + drag.pitch + pointer.y * 0.12 + tumbleX;
+    orb.rotation.z = tumbleZ;
 
     pulse = Math.max(0, pulse - dt * 1.6);
     coreMaterial.uniforms.uTime.value = t;
@@ -514,7 +558,7 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
     broken += (target - broken) * Math.min(1, dt * 9);
     if (instant) broken = target;
     coreMaterial.uniforms.uBreak.value = broken;
-    core.visible = broken < 0.995;
+    core.visible = broken < 0.995 && markState.hidden < 0.98;
     chipMesh.visible = broken > 0.002;
     if (chipMesh.visible) {
       orb.updateMatrixWorld(true);
@@ -550,6 +594,8 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
       });
       chipMesh.instanceMatrix.needsUpdate = true;
     }
+
+    areaCoins.update(t, per, width, height, camera.position.z);
 
     renderer.render(scene, camera);
   }
@@ -611,6 +657,7 @@ export function createScene({ canvas, still, settled, onLost }: SceneOptions): S
       removeEventListener('cy-split', onSplit);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onLost2);
+      areaCoins.dispose();
       scene.traverse((object) => {
         const o = object as Mesh;
         o.geometry?.dispose?.();

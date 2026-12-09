@@ -266,3 +266,5 @@ The brief takes priority over any skill rule. Do not start the taste skill's fin
 this project without reviewing its rules: they require real photographs, forbid captions
 under visuals and limit WebGL, which conflicts with the brief. Impeccable's automatic edit
 hooks are not installed.
+#   c y v o r e l  
+ 

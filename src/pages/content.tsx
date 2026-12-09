@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import type * as en from '../copy.ts';
 import { c } from '../i18n.ts';
 import { ENQUIRY_EMAIL } from '../config.ts';
-import { areaIcons } from '../components/site/area-icons.ts';
 import {
   Band,
   PrimaryButton,
@@ -21,6 +20,7 @@ import { About } from './about.tsx';
 import { HowItWorks } from './how-it-works.tsx';
 import { Resources } from './resources.tsx';
 import { Integrations } from './integrations.tsx';
+import { Solution } from './solution.tsx';
 
 /** A solid house icon. The door takes the page colour. */
 export function HomeIcon() {
@@ -61,27 +61,6 @@ export function PageHead({
       </div>
       {children}
     </div>
-  );
-}
-
-/** Moves between the five solution areas. */
-function AreaSwitcher({ path }: { path: string }) {
-  return (
-    <nav className="area-switcher" aria-label={c.ui.areas}>
-      <ul>
-        {c.solutions.items.map((item) => {
-          const Icon = areaIcons[item.key];
-          return (
-            <li key={item.key}>
-              <SmartLink href={item.href} aria-current={path === item.href ? 'page' : undefined}>
-                <Icon size={17} aria-hidden="true" />
-                {item.title}
-              </SmartLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }
 
@@ -178,6 +157,7 @@ export function ContentPage({ path }: { path: string }) {
   if (path === '/how-it-works/') return <HowItWorks page={page} />;
   if (path === '/resources/') return <Resources page={page} />;
   if (path === '/integrations/') return <Integrations page={page} />;
+  if (path.startsWith('/solutions/')) return <Solution path={path} page={page} />;
   return (
     <main id="main" tabIndex={-1} className="page">
       <PageHead
@@ -201,9 +181,6 @@ export function ContentPage({ path }: { path: string }) {
           </>
         }
       >
-        {path.startsWith('/solutions/') ? (
-          <AreaSwitcher path={path} />
-        ) : null}
       </PageHead>
       <Extras path={path} />
       {page.sections.length ? (
